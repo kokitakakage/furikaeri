@@ -451,6 +451,7 @@ details.fold[open]>summary{margin-bottom:10px}
     <div id="oneList">
       <div class="grid">
         <div class="col">
+          <p class="notice" id="oneSheetNote" hidden style="margin:0;border-radius:12px">1on1 はこの端末とアプリデータには保存されています。スプシの「1on1」タブに並べるには、受付係（Apps Script）の貼り直しが要ります。</p>
           <div class="card hero" id="oneHero"></div>
           <div class="card" id="oneAddCard">
             <button type="button" id="oneAddBtn" class="primary wide">＋ 1on1 を入れる</button>
@@ -667,7 +668,7 @@ details.fold[open]>summary{margin-bottom:10px}
 {
 /* 電波が無くても使える版：記録はこの端末（localStorage）に保存し、
    電波があるときに「受付係」（スプシの Apps Script）へまとめて送る */
-const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠";
+const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠", T_ONE = "1on1", ONE_ID_COL = 17;
 const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1", LS_ONES = "furikaeri.ones.v1";
 const KINDS = [{k:"did",l:"やったこと"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
 const RKINDS = [["good","うまくいった"],["bad","うまくいかなかった"],["deal","成約した"]];
@@ -1208,6 +1209,8 @@ async function gas(body) {
     return j;
   } finally { clearTimeout(t); }
 }
+/* 受付係が 1on1 タブを知らない古い版か（一度つながって版がわかっているときだけ） */
+function oldGas() { return hasConf() && lastSync > 0 && (conf.ver || 1) < 2; }
 function sheetPending(d) { return (d.sheetWant || 0) > (d.sheetDone || 0); }
 function sleepPending(d) { return (d.sleepWant || 0) > (d.sleepDone || 0); }
 function pendingCount() {
@@ -1238,13 +1241,19 @@ async function flush() {
       applies.push({k, snap: d.at, next});
     }
   });
+  /* 1on1 タブ：受付係が 2 版以上のときだけ。初めては全部、あとは変わった分 */
+  const rowsOk = (conf.ver || 1) >= 2, backfill = rowsOk && !conf.oneRows;
+  const oneRowOp = (o) => o.deleted ? {op: "drop", tab: T_ONE, key: o.id, idCol: ONE_ID_COL}
+    : {op: "row", tab: T_ONE, key: o.id, idCol: ONE_ID_COL, row: oneSheetRow(o)};
   Object.keys(dirty).forEach((id) => {
     if (!/^o-/.test(id)) return;
     const o = ones[id];
     if (!o) { delete dirty[id]; return; }
     ops.push({op: "save", id, at: o.at || 0, data: o});
+    if (rowsOk && o.date) ops.push(oneRowOp(o));
     applies.push({one: id, snap: o.at});
   });
+  if (backfill) Object.keys(ones).forEach((id) => { const o = ones[id]; if (o && o.date && !dirty[id] && !o.deleted) ops.push(oneRowOp(o)); });
   if (dirty.settings) { ops.push({op: "save", id: "settings", at: settings.at || 0, data: settings}); applies.push({settings: true, snap: settings.at}); }
   if (!ops.length) { renderSync(); return; }
   flushing = true; renderSync();
@@ -1259,6 +1268,7 @@ async function flush() {
       /* 送っている間に書き足した日は、送れた印だけ付けて、あとでもう一度送る */
       ["sheetDone", "sleepDone"].forEach((f) => { if (a.next[f]) now[f] = Math.max(now[f] || 0, a.next[f]); });
     });
+    if (backfill) { conf.oneRows = true; lsSet(LS_CONF, conf); }
     syncErr = null; lastSync = Date.now();
     persist();
   } catch (e) {
@@ -1276,6 +1286,7 @@ async function pull() {
     const j = await gas({ops: [{op: "load"}]});
     const res = (j.results && j.results[0]) || {};
     if (res.sheetUrl && res.sheetUrl !== conf.sheetUrl) { conf.sheetUrl = res.sheetUrl; lsSet(LS_CONF, conf); }
+    if ((res.ver || 1) !== (conf.ver || 1)) { conf.ver = res.ver || 1; lsSet(LS_CONF, conf); }
     let changed = false;
     (res.docs || []).forEach((x) => {
       if (x.id === "settings") {
@@ -1327,6 +1338,8 @@ function renderSync() {
   else if (!isOnline()) h.textContent = "今はオフライン。書いた分はこの端末に保存してあり、電波が戻ったら自動で送ります。" + (n ? "（送信待ち " + n + "件）" : "");
   else if (syncErr) h.textContent = errMsg(syncErr) + (n ? "（送信待ち " + n + "件）" : "");
   else h.textContent = (n ? "送信待ち " + n + "件。" : "全部スプシに送ってあります。") + (lastSync ? "最後に同期：" + hhmm(lastSync) : "");
+  if (oldGas()) h.textContent += "　1on1 をスプシの「1on1」タブに入れるには、受付係の貼り直しが要ります。";
+  $("#oneSheetNote").hidden = !oldGas();
   document.querySelectorAll(".sheetlink").forEach((a) => { if (conf.sheetUrl && /^https:\/\/docs\.google\.com\//.test(conf.sheetUrl)) { a.href = conf.sheetUrl; a.hidden = false; } else a.hidden = true; });
 }
 $("#syncPill").addEventListener("click", () => { $("#syncCard").open = true; setTab("home", "syncCard"); });
@@ -1347,6 +1360,7 @@ $("#cSave").addEventListener("click", async () => {
   try {
     const j = await gas({ops: [{op: "ping"}]});
     conf.sheetUrl = (j.results && j.results[0] && j.results[0].sheetUrl) || "";
+    conf.ver = (j.results && j.results[0] && j.results[0].ver) || 1;
     lsSet(LS_CONF, conf);
     st.textContent = "つながりました。";
     $("#connBox").open = false;
@@ -1516,6 +1530,18 @@ function habitRow(key, d) {
     cell(os.map((o) => o.who + "（" + optLabel(OKINDS, o.kind) + "）").join("\n")),
     cell(os.map((o) => (many ? o.who + "\n" : "") + o.qs.map((q) => (q.asked === true ? "○ " : q.asked === false ? "× " : "・") + q.t).join("\n")).join("\n")),
     cell(os.map((o) => (many ? o.who + "\n" : "") + [o.said && "言っていたこと：" + o.said, o.good && "うまくいった：" + o.good, o.better && "次は：" + o.better].filter(Boolean).join("\n")).join("\n\n"))];
+}
+/* スプシの「1on1」タブの1行（受付係の ONE_HEAD と同じ順） */
+function oneSheetRow(o) {
+  oneNorm(o);
+  const ev = selFocus(o).map((f) => [f.id, f.name]);
+  if ((o.mind || "").trim()) ev.unshift(["_mind", "この回の意識"]);
+  return ["'" + o.date, cell(o.time || ""), cell(o.who || ""), optLabel(OKINDS, o.kind), optLabel(OHOWS, o.how), o.done ? "済み" : "まだ",
+    cell(selFocus(o).map((f) => f.name).join("・")), cell(o.mind || ""), cell(o.want || ""),
+    cell(o.qs.map((q) => (q.asked === true ? "○ " : q.asked === false ? "× " : "・") + q.t).join("\n")),
+    cell(o.intro || ""), cell(o.said || ""),
+    cell(ev.filter(([id]) => o.eval[id]).map(([id, n]) => n + "：" + optLabel(EVAL, o.eval[id])).join("\n")),
+    cell(o.good || ""), cell(o.better || ""), cell(o.nextTalk || ""), "'" + o.id];
 }
 function hasHabit(key, d) {
   return wordsTotal(d) || (d.read && (d.read.done || (d.read.summary || "").trim())) || oneList().some((o) => o.date === key);
