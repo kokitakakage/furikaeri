@@ -164,6 +164,32 @@ details.fold[open]>summary{margin-bottom:10px}
 .hist .ok{color:var(--green);font-weight:700;white-space:nowrap}
 .hist .no{color:var(--sub);white-space:nowrap}
 /* 記録 */
+.pdca{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px}
+.pdca span{font-size:12px;font-weight:700;text-align:center;padding:4px 2px;border-radius:8px;background:var(--field);color:var(--sub);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdca span.ok{color:var(--green);border-color:var(--green)}
+.pdca span.on{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.carry{background:var(--night);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.carry .cardhd{margin:0 0 6px}
+.carry b{font-size:13px;color:var(--sub)}
+.carry .chips{margin:0 0 6px}
+.carry .chips button{font-size:13px;min-height:36px;padding:4px 12px;background:var(--card)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tasks>li:not(.empty){background:var(--field);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.tasks>li.star{border:2px solid var(--gold)}
+.trow{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:4px;align-items:center}
+.tchk{width:30px;height:30px;border-radius:50%;border:2px solid var(--sub);background:var(--card);color:var(--on-green);font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;margin:0 auto}
+.tasks li.done .tchk{background:var(--green);border-color:var(--green)}
+.tasks .tin{border:0;background:transparent;padding:6px 2px;font-weight:700}
+.tasks li.done .tin{text-decoration:line-through;color:var(--sub);font-weight:400}
+.tstar{background:none;border:0;font-size:20px;color:var(--line);cursor:pointer;min-width:36px;min-height:36px;padding:0}
+.tstar[aria-pressed=true]{color:var(--gold)}
+.tage{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;background:var(--night);color:light-dark(#7a5200,#f2c35e);margin-left:2px}
+.tage.long{background:var(--redbg);color:var(--red)}
+.tc{margin:4px 0 4px 40px;display:grid;gap:6px}
+.tc .seg button{min-height:34px;padding:3px 12px;font-size:13px;background:var(--card)}
+.tc .seg button[aria-checked=true]{background:var(--green)}
+.tc input{font-size:15px;padding:7px 10px;background:var(--card)}
+.tc input.need{border-color:var(--gold);border-width:2px}
 .sec{margin-top:4px}
 .sec h3{font-size:16px;color:var(--green);display:flex;justify-content:space-between;border-bottom:2px solid var(--green);padding-bottom:4px}
 .sec h3 span{font-family:"Noto Sans JP",sans-serif;font-size:13px;color:var(--sub);font-weight:400}
@@ -364,7 +390,7 @@ details.fold[open]>summary{margin-bottom:10px}
           <div class="stats">
             <div class="stat"><b id="stN">0</b><span>いまの連続</span></div>
             <div class="stat"><b id="stTotal">0</b><span>送った日（合計）</span></div>
-            <div class="stat"><b id="stDeal">0</b><span id="stDealLbl">今月の成約</span></div>
+            <div class="stat"><b id="stDeal">0</b><span id="stDealLbl">今月できた業務</span></div>
             <p class="countdown" id="countdown"></p>
           </div>
         </div>
@@ -406,33 +432,31 @@ details.fold[open]>summary{margin-bottom:10px}
   <section class="wrap" data-panel="rec" hidden>
     <div class="grid">
       <div class="col">
+        <div class="card" id="wkCard">
+          <div class="cardhd"><h3>今日の業務</h3><span id="wkSum"></span></div>
+          <div class="pdca" aria-hidden="true"><span id="pdP">P 計画</span><span id="pdD">D 実行</span><span id="pdC">C 評価</span><span id="pdA">A 改善</span></div>
+          <div class="carry" id="wkCarry" hidden></div>
+          <ul class="tasks" id="wkList"></ul>
+          <div class="row"><input type="text" id="wkIn" class="grow" placeholder="やることを足す（例：原価表を g 単価にそろえる）" autocomplete="off"><button type="button" id="wkAdd" class="primary">追加</button></div>
+          <div class="row"><span class="saved grow" id="wkHint"></span><button type="button" id="wkMode" class="textbtn"></button></div>
+        </div>
         <div class="card">
           <h3>メモ（日中に一言）</h3>
           <div class="chips" id="chips" role="radiogroup" aria-label="書く項目" style="margin:10px 0"></div>
           <textarea id="memo" rows="3" placeholder="殴り書きでいい。思いついたら一言。"></textarea>
           <div class="row"><span class="grow"></span><button type="button" id="add" class="primary">追加</button></div>
         </div>
-        <div class="card" id="lines"><p class="empty">読み込み中…</p></div>
       </div>
       <div class="col">
-        <div class="card" id="resultCard">
-          <h3>うまくいった・いかなかった</h3>
-          <p class="hint">1つずつ。「なぜ」まで書くと、引き継ぎにも使える。</p>
-          <div class="seg" id="rKind" role="radiogroup" aria-label="結果"></div>
-          <label class="lbl" for="rWhat">何が</label>
-          <input type="text" id="rWhat" placeholder="例：レストランAで2回目の訪問ができた" autocomplete="off">
-          <label class="lbl" for="rWhy">なぜ</label>
-          <textarea id="rWhy" rows="2" placeholder="なぜうまくいった？（いかなかった？）"></textarea>
-          <div class="row"><span class="grow"></span><button type="button" id="rAdd" class="primary">追加</button></div>
-          <ul class="items" id="rList"></ul>
-        </div>
+        <div class="card" id="lines"><p class="empty">読み込み中…</p></div>
         <div class="card night" id="nightCard">
           <h2>夜の10分</h2>
           <p class="hint">横になる前に。メモを見返して、ここは自分の言葉で書く。眠い日は1行だけでいい。送れば1日。</p>
           <label for="kaizen">改善</label>
           <textarea id="kaizen" rows="4" placeholder="どうすれば、もっと良くなる？"></textarea>
           <label for="nextAct">次のアクション</label>
-          <textarea id="nextAct" rows="4" placeholder="明日、何をする？"></textarea>
+          <textarea id="nextAct" rows="4" placeholder="明日、何をする？（1行に1つ）"></textarea>
+          <p class="hint" style="margin-top:6px">1行に1つ書くと、あしたの「今日の業務」に候補として出る。</p>
           <div class="sendrow">
             <button type="button" id="send" class="primary">スプシに送る</button>
             <button type="button" id="bedBtn2" class="sub">おやすみ</button>
@@ -671,7 +695,10 @@ details.fold[open]>summary{margin-bottom:10px}
 const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠", T_ONE = "1on1", ONE_ID_COL = 17;
 const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1", LS_ONES = "furikaeri.ones.v1";
 const KINDS = [{k:"did",l:"やったこと"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
-const RKINDS = [["good","うまくいった"],["bad","うまくいかなかった"],["deal","成約した"]];
+/* 業務の PDCA。この日から「今日やること」に入る（前の日は「できていない」に数えない） */
+const PLAN_FROM = "2026-12-06";
+const TST = [["half","途中"],["no","できなかった"],["skip","やめた"]];
+const TMARK = {done: "○", half: "△", no: "×", skip: "－"};
 const SLOTS = [["morning","朝"],["move","移動中"],["night","寝る前"]];
 const MILESTONES = [3,7,14,30,60,100];
 const WORD_MIN = 10, WORD_GOAL = 50, READ_EVERY = 3;
@@ -737,7 +764,7 @@ const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
 
 let days = {}, settings = {rewards:{}, got:{}}, ones = {};
-let loaded = false, kind = "did", rKind = "good", tab = "home";
+let loaded = false, kind = "did", tab = "home";
 let cur = dayKey(new Date());
 let conf = {url: "", key: "", sheetUrl: ""}, dirty = {};
 let flushing = false, flushTimer = null, syncErr = null, lastSync = 0;
@@ -794,7 +821,7 @@ function lsSet(k, v) {
 }
 function persist() { lsSet(LS_DAYS, days); lsSet(LS_ONES, ones); lsSet(LS_DIRTY, dirty); }
 function norm(d) {
-  d.memos = d.memos || []; d.results = d.results || [];
+  d.memos = d.memos || []; d.results = d.results || []; d.tasks = d.tasks || [];
   d.words = d.words || {}; d.read = d.read || {};
   /* claude.ai 版で送ってあった日は「送った」扱いにする */
   if (d.sentAt && d.sheetDone == null) { d.sheetDone = d.sentAt; d.sheetWant = d.sheetWant || d.sentAt; }
@@ -888,18 +915,24 @@ function migrateOld() {
 /* ---------- 習慣の判定 ---------- */
 function wordsTotal(d) { const w = d.words || {}; return (w.morning || 0) + (w.move || 0) + (w.night || 0); }
 function hasWhy(d) { return (d.results || []).some((r) => (r.why || "").trim()); }
+function tasksOf(d) { return (d && d.tasks) || []; }
+function isOpen(t) { return !t.st; }
+function needWhy(t) { return (t.st === "half" || t.st === "no") && !(t.note || "").trim(); }
+/* 計画があって、全部に結果がつき、途中・できなかったものに「なぜ」がある */
+function planDone(d) { const ts = tasksOf(d); return ts.length > 0 && ts.every((t) => !isOpen(t) && !needWhy(t)); }
 function hasRefl(d) {
-  return (d.memos || []).length || (d.results || []).length || (d.kaizen || "").trim() || (d.next || "").trim();
+  return (d.memos || []).length || (d.results || []).length || tasksOf(d).length || (d.kaizen || "").trim() || (d.next || "").trim();
 }
 function doneOn(id, k) {
   const d = getDay(k);
   if (id === "refl") return !!d.sentAt;
   if (id === "why") return hasWhy(d);
+  if (id === "plan") return planDone(d);
   if (id === "words") return wordsTotal(d) >= WORD_MIN;
   return false;
 }
 function misses(id, k) {
-  const start = firstDay();
+  const start = id === "plan" && PLAN_FROM > firstDay() ? PLAN_FROM : firstDay();
   let n = 0, x = shift(k, -1);
   while (x >= start && n < 60 && !doneOn(id, x)) { n++; x = shift(x, -1); }
   return n;
@@ -910,7 +943,7 @@ function lastRead(k) {
 }
 function allDone(k) {
   const d = getDay(k);
-  if (!(d.sentAt && hasWhy(d) && wordsTotal(d) >= WORD_MIN)) return false;
+  if (!(d.sentAt && (k < PLAN_FROM ? hasWhy(d) : planDone(d)) && wordsTotal(d) >= WORD_MIN)) return false;
   const lr = lastRead(k);
   return lr !== null && diffDays(lr, k) < READ_EVERY;
 }
@@ -924,8 +957,9 @@ function habits(k) {
       tag: done ? "できた" : (m > 0 ? m + "日できていない" : "まだ")});
   };
   daily("refl", "振り返りを送る", d.sentAt ? hhmm(d.sentAt) + " に送った" : "夜、横になる前に", ["rec", "nightCard"]);
-  const rs = d.results || [];
-  daily("why", "うまくいった・いかなかった（なぜ）", rs.length ? "うまくいった " + rs.filter((r) => r.kind !== "bad").length + "・いかなかった " + rs.filter((r) => r.kind === "bad").length : "1つ以上、なぜまで", ["rec", "resultCard"]);
+  const ts = tasksOf(d), st = ts.find((t) => t.star), nw = ts.filter(needWhy).length;
+  daily("plan", "業務の PDCA", ts.length ? "やること " + ts.length + "・できた " + ts.filter((t) => t.st === "done").length + (nw ? "・なぜがまだ " + nw : "") + (st ? "　★" + st.t : "")
+    : "朝：今日やることを書く　夜：結果となぜ", ["rec", "wkCard"]);
   const wt = wordsTotal(d);
   const kx = kinDay(k);
   const kt = kx && kx.plan && kx.s <= KIN_TOTAL ? "　金フレ " + kinRange(kx.s, kx.e) + (d.kin != null ? "（" + d.kin + "個進んだ）" : "") : "";
@@ -985,7 +1019,7 @@ function render() {
   renderHome();
   renderSleep(d);
   renderLines(d);
-  renderResults(d);
+  renderWork(d);
   renderNight(d);
   renderOnes();
   renderLearn(d);
@@ -1106,10 +1140,10 @@ function renderHome() {
   $("#stN").textContent = s.n;
   $("#stTotal").textContent = s.total;
   const month = cur.slice(0, 7);
-  let deals = 0;
-  Object.keys(days).forEach((k) => { if (k.startsWith(month)) deals += (days[k].results || []).filter((r) => r.kind === "deal").length; });
-  $("#stDeal").textContent = deals;
-  $("#stDealLbl").textContent = Number(month.slice(5)) + "月の成約";
+  let doneT = 0;
+  Object.keys(days).forEach((k) => { if (k.startsWith(month)) doneT += tasksOf(days[k]).filter((t) => t.st === "done").length; });
+  $("#stDeal").textContent = doneT;
+  $("#stDealLbl").textContent = Number(month.slice(5)) + "月にできた業務";
   const [ty, tm, td] = today.split("-").map(Number);
   const endY = tm <= 3 ? ty : ty + 1;
   const left = diffDays(today, endY + "-03-31");
@@ -1466,30 +1500,139 @@ function addMemo() {
 $("#add").addEventListener("click", addMemo);
 $("#memo").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addMemo(); } });
 
-/* ---------- うまくいった・いかなかった ---------- */
-function renderRKind() { seg($("#rKind"), RKINDS, rKind, (v) => { rKind = v; renderRKind(); }); }
-function renderResults(d) {
-  const ul = $("#rList");
-  ul.textContent = "";
-  (d.results || []).slice().sort((a, b) => a.at - b.at).forEach((r) => {
-    const li = el("li");
-    const body = el("div");
-    const top = el("div", "tx");
-    top.append(el("span", "kind " + r.kind, optLabel(RKINDS, r.kind)), document.createTextNode(r.what));
-    body.append(top);
-    body.append(el("div", "why", r.why ? "なぜ：" + r.why : "なぜ：（まだ）"));
-    li.append(body, delBtn("この記録を消す", () => edit(cur, (x) => { x.results = x.results.filter((z) => z.id !== r.id); })));
-    ul.append(li);
-  });
+/* ---------- 今日の業務（PDCA） ----------
+   P：朝にやることを書く（★は今日いちばん大事なこと）
+   D：終わったら○
+   C：夜に、終わらなかったものを 途中／できなかった／やめた にして「なぜ」
+   A：夜の10分の「改善」「次のアクション」。次のアクションと終わらなかったものは、次の日の候補に出る */
+let wkReview = null;
+function reviewOn() {
+  if (wkReview !== null) return wkReview;
+  return cur < dayKey(new Date()) || new Date().getHours() >= 17;
 }
-$("#rAdd").addEventListener("click", () => {
-  const what = $("#rWhat").value.trim(), why = $("#rWhy").value.trim();
-  if (!what) { $("#rWhat").focus(); return; }
-  const r = {id: uid36(), kind: rKind, what, why, at: Date.now()};
-  edit(cur, (d) => { d.results.push(r); });
-  $("#rWhat").value = ""; $("#rWhy").value = "";
-  if (r.kind === "deal") toast("成約！", "なぜ取れたかを書いておくと、引き継ぎになる。", true);
-});
+/* ひとつ前の業務の日から、持ち越せるものと「次のアクション」 */
+function nextLines(s) { return (s || "").split("\n").map((x) => x.replace(/^\s*(?:[・\-*•]|\d+[.)）])\s*/, "").trim()).filter(Boolean); }
+function carryInfo(k) {
+  const ks = Object.keys(days).filter((x) => x < k && (tasksOf(days[x]).length || (days[x].next || "").trim())).sort();
+  const pk = ks.pop();
+  if (!pk) return null;
+  const p = days[pk], mine = tasksOf(getDay(k));
+  const have = new Set(mine.map((t) => t.src).filter(Boolean)), texts = new Set(mine.map((t) => t.t));
+  const left = tasksOf(p).filter((t) => (isOpen(t) || t.st === "half" || t.st === "no") && !have.has(pk + "/" + t.id) && !texts.has(t.t));
+  const nx = nextLines(p.next).filter((s) => !have.has(pk + "/n/" + s) && !texts.has(s));
+  return {pk, left, nx};
+}
+function addTask(k, text, extra) {
+  edit(k, (d) => { d.tasks.push(Object.assign({id: uid36(), t: text, at: Date.now()}, extra || {})); });
+}
+function setTask(k, id, mutate) { edit(k, (d) => { const t = d.tasks.find((z) => z.id === id); if (t) mutate(t, d); }); }
+function renderWork(d) {
+  const ts = tasksOf(d), rv = reviewOn();
+  const doneN = ts.filter((t) => t.st === "done").length;
+  $("#wkSum").textContent = ts.length ? "できた " + doneN + " / " + ts.length : "";
+  /* いまどの段階か */
+  const A = !!((d.kaizen || "").trim() || (d.next || "").trim());
+  const okP = ts.length > 0, okD = doneN > 0, okC = planDone(d);
+  const now = !okP ? "P" : !rv ? "D" : !okC ? "C" : !A ? "A" : "";
+  [["P", okP], ["D", okD], ["C", okC], ["A", A]].forEach(([k, ok]) => { $("#pd" + k).className = now === k ? "on" : ok ? "ok" : ""; });
+  /* 前の日からの候補 */
+  const cb = $("#wkCarry"), ci = carryInfo(cur);
+  cb.textContent = "";
+  cb.hidden = !(ci && (ci.left.length || ci.nx.length));
+  if (!cb.hidden) {
+    const group = (title, items, toExtra, all) => {
+      if (!items.length) return;
+      const hd = el("div", "cardhd");
+      hd.append(el("b", "", title));
+      if (items.length > 1) {
+        const b = el("button", "textbtn", "全部入れる");
+        b.type = "button";
+        b.addEventListener("click", () => edit(cur, (x) => { items.forEach((it) => x.tasks.push(Object.assign({id: uid36(), at: Date.now()}, toExtra(it)))); }));
+        hd.append(b);
+      }
+      cb.append(hd);
+      const ch = el("div", "chips");
+      items.forEach((it) => {
+        const ex = toExtra(it);
+        const b = el("button", "", "＋ " + ex.t);
+        b.type = "button";
+        const {t: text, ...rest} = ex;
+        b.addEventListener("click", () => addTask(cur, text, rest));
+        ch.append(b);
+      });
+      cb.append(ch);
+    };
+    group(shortDate(ci.pk) + " に終わらなかったこと", ci.left, (t) => ({t: t.t, src: ci.pk + "/" + t.id, n: (t.n || 0) + 1}));
+    group(shortDate(ci.pk) + " に決めた次のアクション", ci.nx, (s) => ({t: s, src: ci.pk + "/n/" + s}));
+  }
+  /* やることの一覧（入力中の欄があるときは作り直さない） */
+  const ul = $("#wkList");
+  const typing = document.activeElement && document.activeElement.tagName === "INPUT" && ul.contains(document.activeElement);
+  if (!(typing && ul.dataset.for === cur)) {
+    ul.dataset.for = cur;
+    ul.textContent = "";
+    if (!ts.length) ul.append(el("li", "empty", "まだ何もない。朝、今日やることを書こう。"));
+    ts.forEach((t) => {
+      const li = el("li", (t.st === "done" ? "done " : "") + (t.star ? "star" : ""));
+      const row = el("div", "trow");
+      const chk = el("button", "tchk", t.st === "done" ? "✓" : "");
+      chk.type = "button";
+      chk.setAttribute("aria-pressed", String(t.st === "done"));
+      chk.setAttribute("aria-label", t.t + "：できた");
+      chk.addEventListener("click", () => {
+        const on = t.st !== "done";
+        setTask(cur, t.id, (z) => { z.st = on ? "done" : undefined; });
+        if (on && t.star) toast("★ できた", "今日いちばん大事なことが終わった。");
+      });
+      const mid = el("div");
+      const inp = el("input", "tin");
+      inp.type = "text"; inp.value = t.t; inp.setAttribute("aria-label", "やること");
+      inp.addEventListener("change", () => { const v = inp.value.trim(); if (v) setTask(cur, t.id, (z) => { z.t = v; }); });
+      mid.append(inp);
+      if (t.n) mid.append(el("span", "tage" + (t.n >= 2 ? " long" : ""), (t.n + 1) + "日目"));
+      const star = el("button", "tstar", "★");
+      star.type = "button";
+      star.setAttribute("aria-pressed", String(!!t.star));
+      star.setAttribute("aria-label", "今日いちばん大事なことにする");
+      star.addEventListener("click", () => edit(cur, (x) => { x.tasks.forEach((z) => { z.star = z.id === t.id ? !t.star : false; }); }));
+      row.append(chk, mid, star, delBtn("このやることを消す", () => edit(cur, (x) => { x.tasks = x.tasks.filter((z) => z.id !== t.id); })));
+      li.append(row);
+      if (rv) {
+        const tc = el("div", "tc");
+        if (t.st !== "done") {
+          const s = el("div", "seg");
+          seg(s, TST, t.st || "", (v) => setTask(cur, t.id, (z) => { z.st = z.st === v ? undefined : v; }));
+          tc.append(s);
+        }
+        if (t.st) {
+          const ph = t.st === "done" ? "うまくいった理由・気づき（なくてもいい）" : t.st === "skip" ? "やめた理由（なくてもいい）" : "なぜ？ 次はどうする？";
+          const ni = el("input", needWhy(t) ? "need" : "");
+          ni.type = "text"; ni.value = t.note || ""; ni.placeholder = ph;
+          ni.setAttribute("aria-label", t.t + "：" + ph);
+          ni.addEventListener("input", () => { const v = ni.value, k = cur; debounced("wkn" + t.id, () => setTask(k, t.id, (z) => { z.note = v.trim(); })); });
+          tc.append(ni);
+        }
+        li.append(tc);
+      }
+      ul.append(li);
+    });
+  }
+  const need = ts.filter(needWhy).length;
+  $("#wkHint").textContent = !ts.length ? "★は今日いちばん大事なこと。" : !rv ? "終わったら○。夜に結果となぜをつける。"
+    : need ? "途中・できなかったものに「なぜ」を書くと、C がそろう（あと " + need + "）。"
+    : !okC ? "終わっていないものを、途中・できなかった・やめた にする。"
+    : A ? "今日の PDCA がそろった。" : "結果がそろった。最後に夜の10分で「改善」と「次のアクション」。";
+  $("#wkMode").textContent = rv ? "結果の欄を閉じる" : "結果をつける";
+}
+function addWk() {
+  const t = $("#wkIn"), v = t.value.trim();
+  if (!v) { t.focus(); return; }
+  addTask(cur, v);
+  t.value = ""; t.focus();
+}
+$("#wkAdd").addEventListener("click", addWk);
+$("#wkIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addWk(); } });
+$("#wkMode").addEventListener("click", () => { wkReview = !reviewOn(); render(); });
 
 /* ---------- 夜の10分と送信 ---------- */
 function renderNight(d) {
@@ -1512,13 +1655,16 @@ bindText("nextAct", (d, v) => { d.next = v; });
 function joinKind(d, k) {
   return (d.memos || []).filter((m) => m.kind === k).sort((a, b) => a.at - b.at).map((m) => hhmm(m.at) + " " + m.text).join("\n");
 }
-function joinResults(d, kinds) {
-  return (d.results || []).filter((r) => kinds.includes(r.kind)).sort((a, b) => a.at - b.at)
-    .map((r) => (r.kind === "deal" ? "【成約】" : "") + r.what + (r.why ? "\n→なぜ：" + r.why : "")).join("\n");
+/* 振り返りタブの F 列は業務の計画と結果、G 列はなぜ・気づき */
+function joinTasks(d) {
+  return tasksOf(d).map((t) => (t.star ? "★" : "") + (TMARK[t.st] || "・") + " " + t.t + (t.n ? "（" + (t.n + 1) + "日目）" : "")).join("\n");
+}
+function joinWhy(d) {
+  return tasksOf(d).filter((t) => (t.note || "").trim()).map((t) => (TMARK[t.st] || "・") + " " + t.t + " → " + t.note.trim()).join("\n");
 }
 function reflRow(key, d) {
   return ["'" + key, cell(joinKind(d, "did")), cell(joinKind(d, "felt")), cell(joinKind(d, "hard")), cell(joinKind(d, "note")),
-    cell(joinResults(d, ["good", "deal"])), cell(joinResults(d, ["bad"])), cell(d.kaizen || ""), cell(d.next || "")];
+    cell(joinTasks(d)), cell(joinWhy(d)), cell(d.kaizen || ""), cell(d.next || ""), ""];
 }
 /* 習慣タブの H〜J 列は、その日の 1on1（相手・質問・振り返り） */
 function habitRow(key, d) {
@@ -2130,7 +2276,6 @@ timerFor($("#oneMin"), $("#timer"), 60, "1分で話す", ["1分！", "要約を�
 /* ---------- 起動 ---------- */
 async function boot() {
   renderChips();
-  renderRKind();
   conf = Object.assign({url: "", key: "", sheetUrl: ""}, lsGet(LS_CONF, {}));
   dirty = lsGet(LS_DIRTY, {}) || {};
   const saved = lsGet(LS_DAYS, {}) || {};
