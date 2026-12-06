@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c6a3d">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="振り返り">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</head>
+<body>
+<title>毎日の振り返り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a pocket notebook for a working day in Accra, quick by day and calm at night
+   IDEA a training diary: the home page is today's checklist with the chain of days, each other page is one kind of practice
+   PICTURE the chain — a five-week grid where sent days are green and fully-done days gold
+   COLOUR white ground, Ghana green for done, gold for night/rewards/all-done, tomato red only for "N日できていない" and errors
+   TYPE Zen Kaku Gothic New 900 for headings and numbers + Noto Sans JP
+   LAYOUT cover band with streak; four tabs (ホーム / 記録 / 学び / お金); laptop two columns, phone one */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1511);--ink:light-dark(#15201a,#e8efe9);--sub:light-dark(#56635b,#a9b6ad);--green:light-dark(#0c6a3d,#4cc287);--greenfield:light-dark(#0c6a3d,#0f3a25);--gold:#f2b01e;--night:light-dark(#fff6dc,#2c2412);--line:light-dark(#dfe6e1,#2a362f);--panel:light-dark(#f4f8f5,#152019);--red:light-dark(#b8361f,#ff8a70);--redbg:light-dark(#fdeeea,#3a1c15);--soft:light-dark(#b7dcc6,#1f5a3b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;margin:0;line-height:1.3}
+h2{font-size:21px;font-weight:900}
+h3{font-size:17px}
+.band{padding-block:clamp(14px,3vw,26px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+.top{background:var(--greenfield);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:14px}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(24px,5vw,32px);font-weight:900}
+.datenav{display:flex;align-items:center;gap:6px}
+.datenav button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
+.datenav button:disabled{opacity:.35;cursor:default}
+.datenav .ghost{font-size:14px;padding:0 12px}
+#dateLabel{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:19px;min-width:7.5em;text-align:center;white-space:nowrap}
+.streakbar{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.fire{display:flex;align-items:baseline;gap:4px;background:var(--gold);color:#2a1d00;border-radius:999px;padding:4px 16px 4px 12px}
+.fire svg{align-self:center}
+.fire b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fire span{font-weight:700;font-size:14px}
+.smsg{font-size:14px;opacity:.95}
+.syncpill{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;min-height:34px;cursor:pointer}
+.syncpill.off{background:rgba(0,0,0,.22)}
+.syncpill.wait{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.syncpill.bad{background:var(--red);border-color:var(--red)}
+#connBox summary{cursor:pointer;font-weight:700;color:var(--green);min-height:40px;display:flex;align-items:center}
+.notice{background:var(--night);border-left:5px solid var(--red);padding:10px max(5vw,16px);font-size:14px}
+.tabs{border-bottom:1px solid var(--line);padding-block:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs .wrap{display:flex;gap:2px;width:100%}
+.tabs button{flex:1 1 0;max-width:170px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:inherit;font-weight:700;min-height:44px;cursor:pointer;position:relative}
+.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(--green)}
+.tabs .dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;margin-left:4px;padding:0 5px;vertical-align:2px}
+.tabs .dot[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.col{display:grid;gap:16px}
+.cardhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cardhd span{font-size:13px;color:var(--sub)}
+.chips,.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chips{margin-bottom:10px}
+.chips button,.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.chips button[aria-checked=true],.seg button[aria-checked=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+textarea,input[type=text],input[type=time],input[type=number]{width:100%;font:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;line-height:1.6}
+textarea:focus,input:focus{outline:2px solid var(--green);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.grow{flex:1 1 8em}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:8px;padding:0 20px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.primary:disabled,button.sub:disabled{opacity:.5;cursor:default}
+button.sub,button.mic{background:var(--bg);color:var(--green);border:1px solid var(--green);border-radius:8px;padding:0 14px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button.textbtn{background:none;border:0;color:var(--green);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:40px;padding:0 4px}
+.partial{font-size:13px;color:var(--sub);font-style:italic}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.hint{font-size:14px;color:var(--sub);margin:4px 0 12px}
+.status{font-size:14px;margin:10px 0 0;white-space:pre-line}
+.status:empty{display:none}
+.status.err{color:var(--red)}
+.saved{font-size:13px;color:var(--sub)}
+.empty{font-size:14px;color:var(--sub);padding:6px 0 10px;margin:0}
+.link{display:inline-block;margin-top:10px;color:var(--green);font-weight:700}
+.del{background:none;border:1px solid transparent;color:var(--sub);border-radius:6px;min-width:36px;min-height:32px;cursor:pointer;font:inherit;font-size:13px}
+.del.armed{border-color:var(--red);color:var(--red)}
+time,.tm{font-size:13px;color:var(--sub);padding-top:2px;font-variant-numeric:tabular-nums}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere}
+/* home */
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;min-height:56px;cursor:pointer}
+.checks .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900}
+.checks .done .box{background:var(--green);border-color:var(--green)}
+.checks .ok .box{border-color:var(--green)}
+.checks .lab{font-weight:700}
+.checks .sub2{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.checks .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.checks .miss{background:var(--redbg);color:var(--red)}
+.checks .fine{color:var(--green)}
+.checks .wait{color:var(--sub)}
+.checks li.warn button{border-color:var(--red)}
+.checks li.done button{opacity:.75}
+.alldone{background:var(--gold);color:#2a1d00;border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:10px}
+.sleephd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sleephd span{font-size:13px;color:var(--sub)}
+.sleeprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:6px}
+.sleeprow label{font-size:13px;font-weight:700;color:var(--sub);display:grid;gap:4px}
+.dur{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:20px;color:var(--green);white-space:nowrap;padding-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:30px;line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--sub)}
+.countdown{grid-column:1/-1;font-size:14px;color:var(--sub);margin:0}
+.grass{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px;max-width:360px}
+.grass .wd{font-size:12px;color:var(--sub);text-align:center}
+.grass .c{aspect-ratio:1;border-radius:5px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--sub)}
+.grass .c.s1{background:var(--soft)}
+.grass .c.s2{background:var(--green);color:#fff}
+.grass .c.s3{background:var(--gold);color:#2a1d00;font-weight:700}
+.grass .c.today{outline:2px solid var(--ink);outline-offset:1px}
+.grass .c.fut{background:transparent;border:1px dashed var(--line)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.plain{list-style:none;margin:0;padding:0}
+.rewards li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rewards .m{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:18px}
+.rewards .st{grid-column:2;font-size:13px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rewards li.open .m{color:#2a1d00;background:var(--gold);border-radius:8px;text-align:center}
+.rewards li.open .st{color:var(--ink);font-weight:700}
+.rewards label{display:flex;gap:6px;align-items:center;font-weight:400}
+details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-height:40px;display:flex;align-items:center}
+.hist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+.hist .ok{color:var(--green);font-weight:700;white-space:nowrap}
+.hist .no{color:var(--sub);white-space:nowrap}
+/* 記録 */
+.sec h3{font-size:16px;color:var(--green);display:flex;justify-content:space-between;border-bottom:2px solid var(--green);padding-bottom:4px}
+.sec h3 span{font-family:"Noto Sans JP",sans-serif;font-size:13px;color:var(--sub);font-weight:400}
+.sec ul{list-style:none;margin:0 0 14px;padding:0}
+.sec li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;margin-right:6px;vertical-align:1px}
+.kind.good{background:var(--green);color:#fff}
+.kind.bad{background:var(--redbg);color:var(--red)}
+.kind.deal{background:var(--gold);color:#2a1d00}
+.why{font-size:14px;color:var(--sub);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.night{background:var(--night);border:2px solid var(--gold)}
+.night label{display:block;font-weight:700;margin:12px 0 4px}
+.fieldrow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.sendrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+/* 学び */
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px;position:relative}
+.prog i{display:block;height:100%;background:var(--green);border-radius:6px}
+.prog .minmark{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
+.big{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:34px;color:var(--green);font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.slot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;text-align:center}
+.slot .nm{font-size:13px;font-weight:700;color:var(--sub)}
+.slot input{text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;padding:4px}
+.slot .pm{display:flex;gap:4px}
+.slot .pm button{flex:1;border:1px solid var(--green);background:var(--bg);color:var(--green);border-radius:8px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
+.timer{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums;color:var(--red);min-width:3.2em}
+.check2{display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
+.check2 input{width:22px;height:22px;accent-color:var(--green)}
+/* お金 */
+.amt{display:flex;gap:8px;align-items:center;margin-top:12px}
+.amt input{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:24px;flex:1 1 6em}
+.mlist{list-style:none;margin:0 0 10px;padding:0}
+.mlist li{display:grid;grid-template-columns:3em minmax(0,1fr) auto auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.mlist .meta{font-size:13px;color:var(--sub)}
+.money{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.money.in{color:var(--green)}
+.badge{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:inherit;font-size:12px;padding:2px 10px;min-height:28px;cursor:pointer;margin-top:4px}
+.badge.yes{border-color:var(--green);color:var(--green);font-weight:700}
+.badge.unknown{border-color:var(--gold);background:var(--night)}
+.sumtbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
+.sumtbl th{text-align:left;font-weight:400;color:var(--sub);font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sumtbl td{text-align:right;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.sumtbl tr.bigrow td{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px}
+.cur{font-size:13px;font-weight:700;color:var(--green);margin:14px 0 0}
+.unk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.unk .btns{display:flex;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:#fff;border-radius:14px;padding:14px 22px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;max-width:min(92vw,460px);text-align:center}
+.toast.gold{background:var(--gold);color:#2a1d00}
+.toast b{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,color .15s}.toast:not([hidden]){animation:pop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translate(-50%,30px) scale(.8);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.sleeprow{grid-template-columns:1fr 1fr}.dur{grid-column:1/-1;padding:0}}
+</style>
+
+<header class="band top">
+  <div class="wrap hd">
+    <h1>毎日の振り返り</h1>
+    <div class="datenav">
+      <button id="prev" type="button" aria-label="前の日">‹</button>
+      <div id="dateLabel"></div>
+      <button id="next" type="button" aria-label="次の日">›</button>
+      <button id="today" type="button" class="ghost">今日</button>
+    </div>
+  </div>
+  <div class="wrap streakbar">
+    <div class="fire" aria-live="polite"><svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#b8361f"/></svg><b id="streakN">0</b><span>日連続</span></div>
+    <div id="streakMsg" class="smsg"></div>
+    <button type="button" id="syncPill" class="syncpill"></button>
+  </div>
+</header>
+<div id="notice" class="notice" hidden></div>
+
+<nav class="tabs band" aria-label="画面">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" data-tab="home" aria-selected="true">ホーム<span class="dot" id="homeDot" hidden></span></button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false">記録</button>
+    <button type="button" role="tab" data-tab="learn" aria-selected="false">学び</button>
+    <button type="button" role="tab" data-tab="money" aria-selected="false">お金</button>
+  </div>
+</nav>
+
+<main class="band">
+  <!-- ホーム -->
+  <section class="wrap" data-panel="home">
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <div class="cardhd"><h2>今日やること</h2><span id="checkCount"></span></div>
+          <div id="allDone" class="alldone" hidden>全部できた。この日はマスが金色になる。</div>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="card" id="sleepCard">
+          <div class="sleephd"><h3>睡眠</h3><span id="sleepWhich"></span></div>
+          <div class="sleeprow">
+            <label>寝た<input type="time" id="bedT"></label>
+            <label>起きた<input type="time" id="wakeT"></label>
+            <span id="sleepDur" class="dur"></span>
+          </div>
+          <div class="row">
+            <button type="button" id="wakeBtn" class="primary">起きた！</button>
+            <button type="button" id="bedBtn" class="sub">おやすみ</button>
+            <button type="button" id="sleepSend" class="textbtn">睡眠をスプシに送る</button>
+          </div>
+          <p id="sleepStatus" class="status"></p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>成果</h3>
+          <p class="hint">成約と、自分で決めたことを続けること。</p>
+          <div class="stats">
+            <div class="stat"><b id="stN">0</b><span>いまの連続</span></div>
+            <div class="stat"><b id="stTotal">0</b><span>送った日（合計）</span></div>
+            <div class="stat"><b id="stDeal">0</b><span id="stDealLbl">今月の成約</span></div>
+            <p class="countdown" id="countdown"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>この5週間</h3>
+          <div class="grass" id="grass"></div>
+          <div class="legend"><span><i style="background:var(--gold)"></i>全部できた</span><span><i style="background:var(--green)"></i>振り返りを送った</span><span><i style="background:var(--soft)"></i>少しだけ</span><span><i style="background:var(--line)"></i>なし</span></div>
+        </div>
+        <div class="card">
+          <h3>ご褒美は自分で決める</h3>
+          <p class="hint">連続の日数ごとに、自分へのご褒美を書いておく。最長記録で届くので、途切れても消えない。</p>
+          <ul id="rewards" class="plain rewards"></ul>
+        </div>
+        <div class="card" id="syncCard">
+          <h3>スプシとつなぐ</h3>
+          <p class="hint" id="syncHint"></p>
+          <details id="connBox">
+            <summary>つなぎ先を入れる</summary>
+            <label class="lbl" for="cUrl">受付係の URL</label>
+            <input type="text" id="cUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+            <label class="lbl" for="cKey">合言葉</label>
+            <input type="text" id="cKey" autocomplete="off" spellcheck="false">
+            <div class="row"><span class="grow saved" id="cState"></span><button type="button" id="cSave" class="primary">つなぐ</button></div>
+          </details>
+          <div class="row">
+            <button type="button" id="syncNow" class="sub">今すぐ同期</button>
+            <a class="link sheetlink" hidden target="_blank" rel="noopener">スプシを開く</a>
+          </div>
+        </div>
+        <details class="card more">
+          <summary>これまでの日</summary>
+          <ul class="hist" id="hist"></ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 記録 -->
+  <section class="wrap" data-panel="rec" hidden>
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <h3>メモ（日中に一言）</h3>
+          <div class="chips" id="chips" role="radiogroup" aria-label="書く項目" style="margin-top:10px"></div>
+          <textarea id="memo" rows="3" placeholder="殴り書きでいい。思いついたら一言。"></textarea>
+          <div class="row">
+            <button type="button" class="mic" data-target="memo" hidden aria-pressed="false">話す</button>
+            <span class="partial grow" data-partial="memo"></span>
+            <button type="button" id="add" class="primary">追加</button>
+          </div>
+        </div>
+        <div id="lines"><p class="empty">読み込み中…</p></div>
+      </div>
+      <div class="col">
+        <div class="card" id="resultCard">
+          <h3>うまくいった・いかなかった</h3>
+          <p class="hint">1つずつ。「なぜ」まで書くと、引き継ぎにも使える。</p>
+          <div class="seg" id="rKind" role="radiogroup" aria-label="結果"></div>
+          <label class="lbl" for="rWhat">何が</label>
+          <input type="text" id="rWhat" placeholder="例：レストランAで2回目の訪問ができた" autocomplete="off">
+          <label class="lbl" for="rWhy">なぜ</label>
+          <textarea id="rWhy" rows="2" placeholder="なぜうまくいった？（いかなかった？）"></textarea>
+          <div class="row">
+            <button type="button" class="mic" data-target="rWhy" hidden aria-pressed="false">話す</button>
+            <span class="partial grow" data-partial="rWhy"></span>
+            <button type="button" id="rAdd" class="primary">追加</button>
+          </div>
+          <ul class="items" id="rList"></ul>
+        </div>
+        <div class="card" id="heardCard">
+          <h3>今日聞いた人</h3>
+          <p class="hint">終業後に1人。今日なにをして、どうだったか。家にいない日は無理しない。</p>
+          <input type="text" id="hWho" placeholder="だれ" autocomplete="off">
+          <label class="lbl" for="hDid">今日なにをした</label>
+          <input type="text" id="hDid" autocomplete="off">
+          <label class="lbl" for="hHow">どうだった</label>
+          <input type="text" id="hHow" autocomplete="off">
+          <div class="row"><span class="grow"></span><button type="button" id="hAdd" class="primary">追加</button></div>
+          <ul class="items" id="hList"></ul>
+        </div>
+        <div class="card night" id="nightCard">
+          <h2>夜の10分</h2>
+          <p class="hint">横になる前に。メモを見返して、ここは自分の言葉で書く。眠い日は1行だけでいい。送れば1日。</p>
+          <label for="kaizen">改善</label>
+          <textarea id="kaizen" rows="4" placeholder="どうすれば、もっと良くなる？"></textarea>
+          <div class="fieldrow">
+            <button type="button" class="mic" data-target="kaizen" hidden aria-pressed="false">話す</button>
+            <span class="partial" data-partial="kaizen"></span>
+          </div>
+          <label for="nextAct">次のアクション</label>
+          <textarea id="nextAct" rows="4" placeholder="明日、何をする？"></textarea>
+          <div class="fieldrow">
+            <button type="button" class="mic" data-target="nextAct" hidden aria-pressed="false">話す</button>
+            <span class="partial" data-partial="nextAct"></span>
+          </div>
+          <div class="sendrow">
+            <button type="button" id="send" class="primary">スプシに送る</button>
+            <button type="button" id="bedBtn2" class="sub">おやすみ</button>
+            <span id="saveState" class="saved"></span>
+          </div>
+          <p id="sendStatus" class="status"></p>
+          <a class="link sheetlink" hidden target="_blank" rel="noopener">スプシを開く</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 学び -->
+  <section class="wrap" data-panel="learn" hidden>
+    <div class="grid">
+      <div class="col">
+        <div class="card" id="wordsCard">
+          <div class="cardhd"><h3>英単語</h3><span>最低10・目標50</span></div>
+          <div><span class="big" id="wTotal">0</span><span class="saved"> / 50 語</span></div>
+          <div class="prog"><i id="wBar" style="width:0"></i><span class="minmark" style="left:20%"></span></div>
+          <p class="saved" id="wMsg"></p>
+          <div class="slots" id="slots"></div>
+          <p class="hint" style="margin-top:12px">店まわり英語帳と TOEIC の単語帳。触れた数を足していく。</p>
+          <a class="link" href="https://kokitakakage.github.io/misemawari-eigo/">店まわり英語帳を開く</a>
+        </div>
+        <div class="card" id="oneCard">
+          <h3>1on1</h3>
+          <label class="check2"><input type="checkbox" id="oneOn">今日は1on1がある</label>
+          <div id="oneBody" hidden>
+            <label class="lbl" for="oneWho">相手</label>
+            <input type="text" id="oneWho" autocomplete="off">
+            <span class="lbl">始まる前に：聞きたいこと3つ</span>
+            <input type="text" id="oneQ1" placeholder="質問1" autocomplete="off">
+            <input type="text" id="oneQ2" placeholder="質問2" autocomplete="off" style="margin-top:6px">
+            <input type="text" id="oneQ3" placeholder="質問3" autocomplete="off" style="margin-top:6px">
+            <label class="lbl" for="oneAfter">終わったら：聞けたこと・聞けなかったこと</label>
+            <textarea id="oneAfter" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" id="readCard">
+          <div class="cardhd"><h3>読書</h3><span>3日に1回・終業後</span></div>
+          <p class="saved" id="readMsg"></p>
+          <label class="lbl" for="rBook">本</label>
+          <input type="text" id="rBook" placeholder="例：ガーナの本" autocomplete="off">
+          <label class="lbl" for="rCh">章</label>
+          <input type="text" id="rCh" placeholder="例：第3章" autocomplete="off">
+          <label class="check2"><input type="checkbox" id="rDone">今日1章読んだ</label>
+          <span class="lbl">1分で要約する</span>
+          <p class="hint">読んだ内容を、人に話すつもりで1分で。結論から。</p>
+          <div class="row" style="margin-top:0">
+            <button type="button" id="oneMin" class="sub">1分で話す</button>
+            <span class="timer" id="timer" hidden>60</span>
+            <span class="partial grow" data-partial="summary"></span>
+          </div>
+          <textarea id="summary" rows="5" placeholder="話した内容が、ここに文字で入る（打ってもいい）" style="margin-top:8px"></textarea>
+          <p class="saved" id="micNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お金 -->
+  <section class="wrap" data-panel="money" hidden>
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <div class="seg" id="mType" role="radiogroup" aria-label="収入か支出か"></div>
+          <div class="amt">
+            <input type="text" id="mAmt" inputmode="decimal" placeholder="金額" aria-label="金額" autocomplete="off">
+            <div class="seg" id="mCur" role="radiogroup" aria-label="通貨"></div>
+          </div>
+          <span class="lbl">分類</span>
+          <div class="chips" id="mCat" role="radiogroup" aria-label="分類"></div>
+          <div id="mOutOnly">
+            <span class="lbl">払い方</span>
+            <div class="seg" id="mPay" role="radiogroup" aria-label="払い方"></div>
+            <span class="lbl">経費になる？</span>
+            <div class="seg" id="mKeihi" role="radiogroup" aria-label="経費になるか"></div>
+          </div>
+          <label class="lbl" for="mText">内容</label>
+          <input type="text" id="mText" placeholder="例：Uber でラパスまで" autocomplete="off">
+          <div class="row">
+            <span class="grow saved" id="mState"></span>
+            <button type="button" id="mAdd" class="primary">追加</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>この日のお金</h3>
+          <ul id="mList" class="mlist" style="margin-top:8px"></ul>
+          <div class="sendrow">
+            <button type="button" id="mSend" class="sub">お金だけスプシに送る</button>
+            <span id="mPending" class="saved"></span>
+          </div>
+          <p id="mSendStatus" class="status"></p>
+          <p class="hint">夜の「スプシに送る」でも、いっしょに送られます。</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3 id="monthTitle">今月の合計</h3>
+          <div id="monthSum"></div>
+        </div>
+        <div class="card">
+          <h3>経費か確かめるもの</h3>
+          <p class="hint">「わからない」にしたもの。確かめたら、ここで決める。</p>
+          <ul id="unknownList" class="plain unk"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+{
+/* 電波が無くても使える版：記録はこの端末（localStorage）に保存し、
+   電波があるときに「受付係」（スプシの Apps Script）へまとめて送る */
+const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠", T_MONEY = "家計簿";
+const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1";
+const KINDS = [{k:"did",l:"やったこと"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
+const RKINDS = [["good","うまくいった"],["bad","うまくいかなかった"],["deal","成約した"]];
+const SLOTS = [["morning","朝"],["move","移動中"],["night","寝る前"]];
+const CATS = {out:["食費","交通費","その他"], in:["仕送り","その他"]};
+const PAY = [["cash","現金"],["card","カード"]];
+const KEIHI = [["no","ならない"],["yes","なる"],["unknown","わからない"]];
+const MILESTONES = [3,7,14,30,60,100];
+const WORD_MIN = 10, WORD_GOAL = 50, READ_EVERY = 3;
+const WD = ["日","月","火","水","木","金","土"];
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, "0");
+
+const dict = null;
+let days = {}, settings = {rewards:{}, got:{}};
+let loaded = false, kind = "did", rKind = "good";
+let cur = dayKey(new Date());
+let micTarget = null;
+let conf = {url: "", key: "", sheetUrl: ""}, dirty = {};
+let flushing = false, flushTimer = null, syncErr = null, lastSync = 0;
+const mf = {type:"out", cur:"GHS", cat:"食費", pay:"cash", keihi:"no"};
+
+/* ---------- 日付 ---------- */
+function dayKey(d) {
+  const t = new Date(d.getTime() - 9 * 3600 * 1000);
+  return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+}
+function shift(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  const t = new Date(y, m - 1, d + n);
+  return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+}
+function diffDays(a, b) {
+  const [ay, am, ad] = a.split("-").map(Number), [by, bm, bd] = b.split("-").map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+}
+function label(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return m + "月" + d + "日（" + WD[new Date(y, m - 1, d).getDay()] + "）";
+}
+function hhmm(ms) { const t = new Date(ms); return pad(t.getHours()) + ":" + pad(t.getMinutes()); }
+function docId(key) { return "d" + key.replace(/-/g, ""); }
+function getDay(key) { return days[key] || {date: key}; }
+function notice(msg) { const n = $("#notice"); n.textContent = msg; n.hidden = !msg; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function uid36() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function fmt(n, c) {
+  return c === "JPY" ? "¥" + Math.round(n).toLocaleString("ja-JP")
+    : "GH₵" + n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function firstDay() { const ks = Object.keys(days).sort(); return ks.length ? ks[0] : dayKey(new Date()); }
+
+/* ---------- 保存 ---------- */
+function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function lsSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { notice("この端末に保存できませんでした（空きが足りない、またはプライベートモード）。"); return false; }
+}
+function persist() { lsSet(LS_DAYS, days); lsSet(LS_DIRTY, dirty); }
+function norm(d) {
+  d.memos = d.memos || []; d.money = d.money || []; d.results = d.results || []; d.heard = d.heard || [];
+  d.words = d.words || {}; d.read = d.read || {}; d.one = d.one || {};
+  /* claude.ai 版で送ってあった日は「送った」扱いにする */
+  if (d.sentAt && d.sheetDone == null) { d.sheetDone = d.sentAt; d.sheetWant = d.sheetWant || d.sentAt; }
+  if (d.sleepSentAt && d.sleepDone == null) { d.sleepDone = d.sleepSentAt; d.sleepWant = d.sleepWant || d.sleepSentAt; }
+  d.money.forEach((m) => { if (m.sent == null && m.row) m.sent = true; });
+  return d;
+}
+function save(key, mutate) {
+  const d = norm(JSON.parse(JSON.stringify(getDay(key))));
+  d.date = key;
+  mutate(d);
+  d.at = Date.now();
+  days[key] = d;
+  dirty[docId(key)] = true;
+  persist();
+  render();
+  $("#saveState").textContent = "この端末に保存しました";
+  scheduleFlush();
+}
+/* 書いた内容が変わったとき（送ったあとの変更を知らせる） */
+function edit(key, mutate) { save(key, (d) => { mutate(d); d.editedAt = Date.now(); }); }
+function saveSettings(mutate) {
+  const s = JSON.parse(JSON.stringify(settings));
+  s.rewards = s.rewards || {}; s.got = s.got || {};
+  mutate(s);
+  s.at = Date.now();
+  settings = s;
+  lsSet(LS_SET, settings);
+  dirty.settings = true;
+  persist();
+  renderHome();
+  scheduleFlush();
+}
+
+/* ---------- 習慣の判定 ---------- */
+function wordsTotal(d) { const w = d.words || {}; return (w.morning || 0) + (w.move || 0) + (w.night || 0); }
+function hasWhy(d) { return (d.results || []).some((r) => (r.why || "").trim()); }
+function hasRefl(d) {
+  return (d.memos || []).length || (d.results || []).length || (d.heard || []).length || (d.kaizen || "").trim() || (d.next || "").trim();
+}
+function doneOn(id, k) {
+  const d = getDay(k);
+  if (id === "refl") return !!d.sentAt;
+  if (id === "why") return hasWhy(d);
+  if (id === "words") return wordsTotal(d) >= WORD_MIN;
+  return false;
+}
+function misses(id, k) {
+  const start = firstDay();
+  let n = 0, x = shift(k, -1);
+  while (x >= start && n < 60 && !doneOn(id, x)) { n++; x = shift(x, -1); }
+  return n;
+}
+function lastRead(k) {
+  for (let i = 0; i < 90; i++) { const x = shift(k, -i); const d = days[x]; if (d && d.read && d.read.done) return x; }
+  return null;
+}
+function allDone(k) {
+  const d = getDay(k);
+  if (!(d.sentAt && hasWhy(d) && wordsTotal(d) >= WORD_MIN)) return false;
+  const lr = lastRead(k);
+  return lr !== null && diffDays(lr, k) < READ_EVERY;
+}
+function habits(k) {
+  const d = getDay(k);
+  const list = [];
+  const daily = (id, lab, sub, go) => {
+    const done = doneOn(id, k);
+    const m = done ? 0 : misses(id, k);
+    list.push({id, lab, sub, go, state: done ? "done" : (m > 0 ? "warn" : "todo"),
+      tag: done ? "できた" : (m > 0 ? m + "日できていない" : "まだ")});
+  };
+  daily("refl", "振り返りを送る", d.sentAt ? hhmm(d.sentAt) + " に送った" : "夜、横になる前に", ["rec", "nightCard"]);
+  const rs = d.results || [];
+  daily("why", "うまくいった・いかなかった（なぜ）", rs.length ? "うまくいった " + rs.filter((r) => r.kind !== "bad").length + "・いかなかった " + rs.filter((r) => r.kind === "bad").length : "1つ以上、なぜまで", ["rec", "resultCard"]);
+  const wt = wordsTotal(d);
+  daily("words", "英単語（最低10・目標50）", wt + " / " + WORD_GOAL + " 語" + (wt >= WORD_GOAL ? "　目標達成" : ""), ["learn", "wordsCard"]);
+  const lr = lastRead(k);
+  const since = lr === null ? null : diffDays(lr, k);
+  let rItem;
+  if (d.read && d.read.done) rItem = {state: "done", tag: "できた", sub: "今日読んだ" + ((d.read.summary || "").trim() ? "・要約あり" : "・要約はまだ")};
+  else if (since !== null && since < READ_EVERY) rItem = {state: "ok", tag: "OK", sub: since + "日前に読んだ。あと" + (READ_EVERY - since) + "日以内に"};
+  else rItem = {state: since === null ? "todo" : "warn", tag: since === null ? "まだ" : since + "日読んでいない", sub: "1章＋1分で要約"};
+  list.push(Object.assign({id: "read", lab: "読書（3日に1回）", go: ["learn", "readCard"]}, rItem));
+  const hd = (d.heard || []).length;
+  list.push({id: "heard", lab: "インターン生に1人聞く", sub: "できる日だけ", go: ["rec", "heardCard"], state: hd ? "done" : "soft", tag: hd ? "できた" : "できる日に"});
+  if (d.one && d.one.on) {
+    const qn = [d.one.q1, d.one.q2, d.one.q3].filter((q) => (q || "").trim()).length;
+    list.push({id: "one", lab: "1on1の質問を3つ", sub: (d.one.who ? d.one.who + "さんと　" : "") + qn + " / 3", go: ["learn", "oneCard"], state: qn >= 3 ? "done" : "todo", tag: qn >= 3 ? "できた" : "まだ"});
+  }
+  const rank = {warn: 0, todo: 1, soft: 2, ok: 3, done: 4};
+  return list.sort((a, b) => rank[a.state] - rank[b.state]);
+}
+
+/* ---------- 連続記録 ---------- */
+function streakInfo() {
+  const today = dayKey(new Date());
+  const sent = (k) => !!(days[k] && days[k].sentAt);
+  let n = 0, k = sent(today) ? today : shift(today, -1);
+  while (sent(k)) { n++; k = shift(k, -1); }
+  const keys = Object.keys(days).filter(sent).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach((x) => { run = (prev && shift(prev, 1) === x) ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  return {n, doneToday: sent(today), best: Math.max(best, n), total: keys.length};
+}
+function renderStreak() {
+  const s = streakInfo();
+  $("#streakN").textContent = s.n;
+  let msg;
+  if (s.doneToday) msg = "今日も送った。この調子。";
+  else if (s.n > 0) msg = "今夜送ると " + (s.n + 1) + "日連続。";
+  else msg = s.total ? "今夜からまた始めよう。" : "今夜、最初の1日を送ろう。";
+  const nextM = MILESTONES.find((m) => m > s.n);
+  if (nextM) msg += "　あと" + (nextM - s.n) + "日で「" + nextM + "日」のご褒美。";
+  $("#streakMsg").textContent = msg;
+}
+
+/* ---------- 全体 ---------- */
+function render() {
+  const today = dayKey(new Date());
+  $("#dateLabel").textContent = label(cur);
+  $("#next").disabled = cur >= today;
+  $("#today").hidden = cur === today;
+  renderStreak();
+  const d = getDay(cur);
+  renderHome();
+  renderSleep(d);
+  renderLines(d);
+  renderResults(d);
+  renderHeard(d);
+  renderNight(d);
+  renderLearn(d);
+  renderMoney(d);
+  renderSync();
+}
+function setTab(t, target) {
+  document.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== t; });
+  if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView({block: "start"}); }
+  else window.scrollTo({top: 0});
+}
+document.querySelectorAll("[role=tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+function seg(box, opts, value, onPick) {
+  box.textContent = "";
+  opts.forEach(([v, l]) => {
+    const b = el("button", "", l);
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(v === value));
+    b.addEventListener("click", () => onPick(v));
+    box.append(b);
+  });
+}
+function armDelete(btn, onConfirm) {
+  btn.addEventListener("click", () => {
+    if (!btn.classList.contains("armed")) {
+      btn.classList.add("armed"); btn.textContent = "消す";
+      setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "×"; }, 3000);
+      return;
+    }
+    onConfirm();
+  });
+}
+function delBtn(aria, onConfirm) {
+  const b = el("button", "del", "×");
+  b.type = "button";
+  b.setAttribute("aria-label", aria);
+  armDelete(b, onConfirm);
+  return b;
+}
+function setVal(id, v) { const t = document.getElementById(id); if (document.activeElement !== t && t.value !== v) t.value = v; }
+const timers = {};
+function bindText(id, apply) {
+  const t = document.getElementById(id);
+  t.addEventListener("input", () => {
+    clearTimeout(timers[id]);
+    const key = cur, v = t.value;
+    $("#saveState").textContent = "書いています…";
+    timers[id] = setTimeout(() => edit(key, (d) => apply(d, v)), 700);
+  });
+}
+$("#prev").addEventListener("click", () => { cur = shift(cur, -1); render(); });
+$("#next").addEventListener("click", () => { const t = dayKey(new Date()); if (cur < t) { cur = shift(cur, 1); render(); } });
+$("#today").addEventListener("click", () => { cur = dayKey(new Date()); render(); });
+
+/* ---------- ホーム ---------- */
+function renderHome() {
+  const list = habits(cur);
+  const ul = $("#checks");
+  ul.textContent = "";
+  list.forEach((h) => {
+    const li = el("li", h.state);
+    const b = el("button");
+    b.type = "button";
+    const box = el("span", "box", h.state === "done" ? "✓" : "");
+    box.setAttribute("aria-hidden", "true");
+    const lab = el("span", "lab", h.lab);
+    lab.append(el("span", "sub2", h.sub));
+    const tagCls = h.state === "warn" ? "miss" : (h.state === "done" || h.state === "ok") ? "fine" : "wait";
+    b.append(box, lab, el("span", "tag " + tagCls, h.tag));
+    b.addEventListener("click", () => setTab(h.go[0], h.go[1]));
+    li.append(b);
+    ul.append(li);
+  });
+  const core = list.filter((h) => h.state !== "soft");
+  const doneN = core.filter((h) => h.state === "done" || h.state === "ok").length;
+  $("#checkCount").textContent = doneN + " / " + core.length;
+  $("#allDone").hidden = !allDone(cur);
+  const warnN = list.filter((h) => h.state === "warn").length;
+  $("#homeDot").hidden = !warnN;
+  $("#homeDot").textContent = warnN;
+
+  const s = streakInfo();
+  $("#stN").textContent = s.n;
+  $("#stTotal").textContent = s.total;
+  const month = cur.slice(0, 7);
+  let deals = 0;
+  Object.keys(days).forEach((k) => { if (k.startsWith(month)) deals += (days[k].results || []).filter((r) => r.kind === "deal").length; });
+  $("#stDeal").textContent = deals;
+  $("#stDealLbl").textContent = Number(month.slice(5)) + "月の成約";
+  const today = dayKey(new Date());
+  const [ty, tm, td] = today.split("-").map(Number);
+  const endY = tm <= 3 ? ty : ty + 1;
+  const left = diffDays(today, endY + "-03-31");
+  $("#countdown").textContent = left >= 0 ? "3月31日まで、あと " + left + "日。毎日送ると、そこで " + (s.n + left + (s.doneToday ? 0 : 1)) + "日連続になる。" : "";
+
+  const g = $("#grass");
+  g.textContent = "";
+  ["月","火","水","木","金","土","日"].forEach((w) => g.append(el("div", "wd", w)));
+  const dow = (new Date(ty, tm - 1, td).getDay() + 6) % 7;
+  const start = shift(today, -dow - 28);
+  for (let i = 0; i < 35; i++) {
+    const k = shift(start, i);
+    const d = days[k];
+    let cls = "c ";
+    if (k > today) cls += "fut";
+    else if (allDone(k)) cls += "s3";
+    else if (d && d.sentAt) cls += "s2";
+    else if (d && (hasRefl(d) || wordsTotal(d) || (d.money || []).length)) cls += "s1";
+    else cls += "s0";
+    if (k === today) cls += " today";
+    const c = el("div", cls, k > today ? "" : String(Number(k.slice(8))));
+    c.title = label(k);
+    g.append(c);
+  }
+
+  const rw = $("#rewards");
+  if (!rw.contains(document.activeElement)) {
+    rw.textContent = "";
+    MILESTONES.forEach((m) => {
+      const open = s.best >= m;
+      const li = el("li", open ? "open" : "");
+      li.append(el("span", "m", m + "日"));
+      const inp = el("input");
+      inp.type = "text";
+      inp.placeholder = "ご褒美を書く";
+      inp.value = (settings.rewards || {})[m] || "";
+      inp.setAttribute("aria-label", m + "日続いたときのご褒美");
+      inp.addEventListener("change", () => saveSettings((x) => { x.rewards[m] = inp.value.trim(); }));
+      li.append(inp);
+      const st = el("div", "st");
+      if (open) {
+        st.append(el("span", "", "届いた！"));
+        const lb = el("label");
+        const cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = !!(settings.got || {})[m];
+        cb.addEventListener("change", () => saveSettings((x) => { x.got[m] = cb.checked; }));
+        lb.append(cb, document.createTextNode("もらった"));
+        st.append(lb);
+      } else st.append(el("span", "", "あと " + (m - s.n) + "日"));
+      li.append(st);
+      rw.append(li);
+    });
+  }
+
+  const hist = $("#hist");
+  hist.textContent = "";
+  const keys = Object.keys(days).sort().reverse().slice(0, 21);
+  if (!keys.length) hist.append(el("li", "empty", "まだ記録はありません。"));
+  keys.forEach((k) => {
+    const li = el("li");
+    const b = el("button");
+    b.type = "button";
+    b.append(el("span", "", label(k)), days[k].sentAt ? el("span", "ok", allDone(k) ? "全部できた" : "送信済み") : el("span", "no", "未送信"));
+    b.addEventListener("click", () => { cur = k; render(); setTab("home"); });
+    li.append(b);
+    hist.append(li);
+  });
+}
+
+/* ---------- スプシ共通（受付係とのやりとり） ---------- */
+function cell(s) { return s ? "'" + s : ""; }
+function isOnline() { return navigator.onLine !== false; }
+function hasConf() { return !!(conf.url && conf.key); }
+function errMsg(e) {
+  const code = e && e.code;
+  if (code === "bad_key") return "合言葉が違います。ホームの「スプシとつなぐ」で入れ直してください。";
+  if (code === "server") return "スプシが書き込みを受け付けませんでした：" + (e.message || "");
+  if (code === "timeout") return "電波が弱くて届きませんでした。";
+  return "送れませんでした。";
+}
+async function gas(body) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    let r;
+    try {
+      r = await fetch(conf.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify(Object.assign({key: conf.key}, body)), signal: ctl.signal, redirect: "follow", cache: "no-store"});
+    } catch (e) { const x = new Error("network"); x.code = e && e.name === "AbortError" ? "timeout" : "network"; throw x; }
+    let j;
+    try { j = await r.json(); } catch (e) { const x = new Error("受付係の URL が違うかもしれません"); x.code = "server"; throw x; }
+    if (!j || !j.ok) { const x = new Error((j && j.error) || "error"); x.code = (j && j.code) || "server"; throw x; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+function sheetPending(d) { return (d.sheetWant || 0) > (d.sheetDone || 0); }
+function sleepPending(d) { return (d.sleepWant || 0) > (d.sleepDone || 0); }
+function moneyWanted(d) { return moneyPending(d) > 0 && (sheetPending(d) || (d.moneyWant || 0) > (d.moneyDone || 0)); }
+function pendingCount() {
+  let n = Object.keys(dirty).length;
+  Object.keys(days).forEach((k) => { const d = days[k]; if (!dirty[docId(k)] && (sheetPending(d) || sleepPending(d) || moneyWanted(d))) n++; });
+  return n;
+}
+function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms == null ? 1500 : ms); renderSync(); }
+/* たまった分をまとめて送る。何度送っても同じ行が書き換わるだけ（日付・id で探す） */
+async function flush() {
+  if (flushing || !hasConf() || !isOnline()) { renderSync(); return; }
+  const ops = [], applies = [];
+  Object.keys(days).sort().forEach((k) => {
+    const d = days[k], id = docId(k);
+    const next = norm(JSON.parse(JSON.stringify(d)));
+    let touched = false;
+    if (sheetPending(d)) {
+      ops.push({op: "row", tab: T_REFL, key: k, row: reflRow(k, d)});
+      if (hasHabit(d)) ops.push({op: "row", tab: T_HABIT, key: k, row: habitRow(k, d)});
+      next.sheetDone = d.sheetWant; touched = true;
+    }
+    if (sleepPending(d)) {
+      ops.push({op: "row", tab: T_SLEEP, key: k, row: sleepRow(k, d)});
+      next.sleepDone = d.sleepWant; touched = true;
+    }
+    if (moneyWanted(d)) {
+      (d.money || []).forEach((m) => { if (!m.sent || m.dirty) ops.push({op: "row", tab: T_MONEY, key: m.id, idCol: 10, row: moneyRow(k, m).concat(["'" + m.id])}); });
+      (d.moneyDel || []).forEach((x) => { if (x.id) ops.push({op: "del", tab: T_MONEY, key: x.id, idCol: 10, row: ["'" + k, "'" + (x.time || ""), "削除", "", "'（アプリで消した）", "", "", "", "", "'" + x.id]}); });
+      next.money.forEach((m) => { m.sent = true; m.dirty = false; });
+      next.moneyDel = [];
+      touched = true;
+    }
+    if ((d.moneyWant || 0) > (d.moneyDone || 0)) { next.moneyDone = d.moneyWant; touched = true; }
+    if (touched || dirty[id]) {
+      ops.push({op: "save", id, at: d.at || 0, data: next});
+      applies.push({k, snap: d.at, next});
+    }
+  });
+  if (dirty.settings) { ops.push({op: "save", id: "settings", at: settings.at || 0, data: settings}); applies.push({settings: true, snap: settings.at}); }
+  if (!ops.length) { renderSync(); return; }
+  flushing = true; renderSync();
+  try {
+    await gas({ops});
+    applies.forEach((a) => {
+      if (a.settings) { if (settings.at === a.snap) delete dirty.settings; return; }
+      const now = days[a.k];
+      if (!now) return;
+      if (now.at === a.snap) { days[a.k] = a.next; delete dirty[docId(a.k)]; return; }
+      /* 送っている間に書き足した日は、送れた印だけ付けて、あとでもう一度送る */
+      ["sheetDone", "sleepDone", "moneyDone"].forEach((f) => { if (a.next[f]) now[f] = Math.max(now[f] || 0, a.next[f]); });
+      const sentIds = {};
+      a.next.money.forEach((m) => { sentIds[m.id] = m; });
+      (now.money || []).forEach((m) => { const s = sentIds[m.id]; if (s) { m.sent = true; if (m.keihi === s.keihi) m.dirty = false; } });
+    });
+    syncErr = null; lastSync = Date.now();
+    persist();
+  } catch (e) {
+    syncErr = e;
+    if (e.code === "network" || e.code === "timeout") scheduleFlush(60000);
+  } finally {
+    flushing = false;
+    render();
+  }
+}
+/* 別の端末で書いた分や、前の版の記録をもらってくる */
+async function pull() {
+  if (!hasConf() || !isOnline()) return;
+  try {
+    const j = await gas({ops: [{op: "load"}]});
+    const res = (j.results && j.results[0]) || {};
+    if (res.sheetUrl && res.sheetUrl !== conf.sheetUrl) { conf.sheetUrl = res.sheetUrl; lsSet(LS_CONF, conf); }
+    let changed = false;
+    (res.docs || []).forEach((x) => {
+      if (x.id === "settings") {
+        if (!dirty.settings && x.data && (x.at || 0) > (settings.at || 0)) {
+          settings = x.data; settings.rewards = settings.rewards || {}; settings.got = settings.got || {};
+          lsSet(LS_SET, settings); changed = true;
+        }
+        return;
+      }
+      const d = x.data;
+      if (!d || typeof d.date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(d.date) || dirty[x.id]) return;
+      const local = days[d.date];
+      if (!local || (x.at || 0) > (local.at || 0)) { d.at = x.at || 0; days[d.date] = norm(d); changed = true; }
+    });
+    syncErr = null; lastSync = Date.now();
+    if (changed) persist();
+  } catch (e) { syncErr = e; }
+  render();
+}
+function pendingText() {
+  if (!hasConf()) return "この端末に保存しました。スプシに送るには、ホームの下の「スプシとつなぐ」を一度だけ設定してね。";
+  if (!isOnline()) return "この端末に保存しました。電波が戻ったら、自動でスプシに送ります。";
+  if (flushing) return "スプシに送っています…";
+  if (syncErr) return errMsg(syncErr) + " この端末には保存してあるので、電波が戻ったら自動でまた送ります。";
+  return "スプシに送る順番待ちです…";
+}
+function renderSync() {
+  const p = $("#syncPill");
+  if (!p) return;
+  const n = pendingCount();
+  let cls = "syncpill", txt;
+  if (!hasConf()) { cls += " wait"; txt = "スプシ未接続"; }
+  else if (!isOnline()) { cls += " off"; txt = "オフライン" + (n ? "・送信待ち " + n : ""); }
+  else if (flushing) txt = "同期中…";
+  else if (syncErr && syncErr.code !== "network" && syncErr.code !== "timeout") { cls += " bad"; txt = "送れない" + (n ? "・" + n + "件" : ""); }
+  else if (n) { cls += " wait"; txt = "送信待ち " + n; }
+  else txt = "同期済み";
+  p.className = cls;
+  p.textContent = txt;
+  const h = $("#syncHint");
+  if (h) {
+    if (!hasConf()) h.textContent = "記録はこの端末に保存されます（電波なしでOK）。スプシにも残すには、受付係の URL と合言葉を一度だけ入れてください。";
+    else if (!isOnline()) h.textContent = "今はオフライン。書いた分はこの端末に保存してあり、電波が戻ったら自動で送ります。" + (n ? "（送信待ち " + n + "件）" : "");
+    else if (syncErr) h.textContent = errMsg(syncErr) + (n ? "（送信待ち " + n + "件）" : "");
+    else h.textContent = (n ? "送信待ち " + n + "件。" : "全部スプシに送ってあります。") + (lastSync ? "最後に同期：" + hhmm(lastSync) : "");
+  }
+  document.querySelectorAll(".sheetlink").forEach((a) => { if (conf.sheetUrl && /^https:\/\/docs\.google\.com\//.test(conf.sheetUrl)) { a.href = conf.sheetUrl; a.hidden = false; } else a.hidden = true; });
+}
+$("#syncPill").addEventListener("click", () => { setTab("home", "syncCard"); });
+$("#syncNow").addEventListener("click", async () => {
+  if (!hasConf()) { $("#connBox").open = true; $("#cUrl").focus(); return; }
+  if (!isOnline()) { renderSync(); return; }
+  await pull(); await flush();
+});
+$("#cSave").addEventListener("click", async () => {
+  const url = $("#cUrl").value.trim(), key = $("#cKey").value.trim();
+  const st = $("#cState");
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { st.textContent = "URL は https://script.google.com/macros/s/…/exec の形です。"; return; }
+  if (!key) { st.textContent = "合言葉を入れてください。"; return; }
+  if (!isOnline()) { st.textContent = "つなぐときだけ電波が要ります。"; return; }
+  const old = conf;
+  conf = {url, key, sheetUrl: ""};
+  st.textContent = "確かめています…";
+  try {
+    const j = await gas({ops: [{op: "ping"}]});
+    conf.sheetUrl = (j.results && j.results[0] && j.results[0].sheetUrl) || "";
+    lsSet(LS_CONF, conf);
+    st.textContent = "つながりました。";
+    $("#connBox").open = false;
+    await pull(); await flush();
+  } catch (e) {
+    conf = old;
+    st.textContent = e.code === "bad_key" ? "合言葉が違います。" : "つながりませんでした。URL を確かめてください。";
+  }
+  renderSync();
+});
+
+/* ---------- 睡眠 ---------- */
+function sleepMins(d) {
+  if (!d.bed || !d.wake) return null;
+  const [bh, bm] = d.bed.split(":").map(Number), [wh, wm] = d.wake.split(":").map(Number);
+  return ((wh * 60 + wm) - (bh * 60 + bm) + 1440) % 1440;
+}
+function durText(m) { return m == null ? "" : Math.floor(m / 60) + "時間" + pad(m % 60) + "分"; }
+function renderSleep(d) {
+  $("#sleepWhich").textContent = label(cur) + "の夜";
+  setVal("bedT", d.bed || "");
+  setVal("wakeT", d.wake || "");
+  $("#sleepDur").textContent = durText(sleepMins(d));
+  const st = $("#sleepStatus");
+  st.classList.remove("err");
+  if (sleepPending(d)) { st.textContent = "睡眠：" + pendingText(); if (syncErr && hasConf() && isOnline() && !flushing) st.classList.add("err"); }
+  else if (d.sleepDone) st.textContent = (d.sleepEditedAt || 0) > d.sleepDone ? "送ったあとに変わりました。「睡眠をスプシに送る」で書き換わります。" : "睡眠はスプシに送ってあります。";
+  else st.textContent = "";
+}
+function sleepRow(key, d) { return ["'" + key, d.bed ? "'" + d.bed : "", d.wake ? "'" + d.wake : "", durText(sleepMins(d))]; }
+function bedNow() {
+  const now = Date.now(), key = dayKey(new Date(now));
+  save(key, (x) => { x.bed = hhmm(now); x.bedAt = now; x.wake = ""; x.wakeAt = null; x.sleepEditedAt = now; });
+  cur = key; render();
+  toast("おやすみ", hhmm(now) + " に寝た。単語、寝る前にやった？");
+}
+function wakeNow() {
+  const now = Date.now();
+  let key = null, best = 0;
+  Object.keys(days).forEach((k) => {
+    const d = days[k];
+    if (d.bedAt && !d.wake && now - d.bedAt < 20 * 3600 * 1000 && d.bedAt > best) { best = d.bedAt; key = k; }
+  });
+  if (!key) key = dayKey(new Date(now - 12 * 3600 * 1000));
+  save(key, (x) => { x.wake = hhmm(now); x.wakeAt = now; x.sleepEditedAt = now; });
+  const d = getDay(key);
+  if (d.bed) { toast("おはよう", "ゆうべは " + durText(sleepMins(d)) + " 寝た。朝の単語もいこう。"); sendSleep(key); }
+  else toast("おはよう", "寝た時間も入れておこう。");
+  cur = key; render(); setTab("home", "sleepCard");
+}
+$("#bedBtn").addEventListener("click", bedNow);
+$("#bedBtn2").addEventListener("click", bedNow);
+$("#wakeBtn").addEventListener("click", wakeNow);
+[["bedT", "bed"], ["wakeT", "wake"]].forEach(([id, f]) => {
+  document.getElementById(id).addEventListener("change", (e) => {
+    const v = e.target.value, key = cur;
+    save(key, (x) => { x[f] = v; x.sleepEditedAt = Date.now(); });
+  });
+});
+function sendSleep(key) {
+  const d = getDay(key);
+  if (!d.bed && !d.wake) { $("#sleepStatus").textContent = "まだ時間が入っていません。"; return; }
+  save(key, (x) => { x.sleepWant = Date.now(); });
+  scheduleFlush(0);
+}
+$("#sleepSend").addEventListener("click", () => sendSleep(cur));
+
+/* ---------- メモ ---------- */
+function renderChips() {
+  seg($("#chips"), KINDS.map((x) => [x.k, x.l]), kind, (v) => { kind = v; renderChips(); $("#memo").focus(); });
+}
+function renderLines(d) {
+  const box = $("#lines");
+  box.textContent = "";
+  if (!loaded) { box.append(el("p", "empty", "読み込み中…")); return; }
+  KINDS.forEach((x) => {
+    const list = (d.memos || []).filter((m) => m.kind === x.k).sort((a, b) => a.at - b.at);
+    const sec = el("div", "sec");
+    const h = el("h3", "", x.l);
+    h.append(el("span", "", list.length ? list.length + "件" : ""));
+    sec.append(h);
+    if (!list.length) { sec.append(el("p", "empty", "まだ何もない。")); box.append(sec); return; }
+    const ul = el("ul");
+    list.forEach((m) => {
+      const li = el("li");
+      li.append(el("time", "", hhmm(m.at)), el("div", "tx", m.text),
+        delBtn("このメモを消す", () => edit(cur, (dd) => { dd.memos = dd.memos.filter((z) => z.id !== m.id); })));
+      ul.append(li);
+    });
+    sec.append(ul);
+    box.append(sec);
+  });
+}
+function addMemo() {
+  const t = $("#memo");
+  const text = t.value.trim();
+  if (!text) { t.focus(); return; }
+  const id = uid36(), k = kind;
+  edit(cur, (d) => { d.memos.push({id, kind: k, text, at: Date.now()}); });
+  t.value = "";
+  t.focus();
+}
+$("#add").addEventListener("click", addMemo);
+$("#memo").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addMemo(); } });
+
+/* ---------- うまくいった・いかなかった ---------- */
+function renderRKind() { seg($("#rKind"), RKINDS, rKind, (v) => { rKind = v; renderRKind(); }); }
+function renderResults(d) {
+  const ul = $("#rList");
+  ul.textContent = "";
+  (d.results || []).slice().sort((a, b) => a.at - b.at).forEach((r) => {
+    const li = el("li");
+    const body = el("div");
+    const top = el("div", "tx");
+    top.append(el("span", "kind " + r.kind, (RKINDS.find((x) => x[0] === r.kind) || ["", ""])[1]), document.createTextNode(r.what));
+    body.append(top);
+    body.append(el("div", "why", r.why ? "なぜ：" + r.why : "なぜ：（まだ）"));
+    li.append(body, delBtn("この記録を消す", () => edit(cur, (x) => { x.results = x.results.filter((z) => z.id !== r.id); })));
+    ul.append(li);
+  });
+}
+$("#rAdd").addEventListener("click", () => {
+  const what = $("#rWhat").value.trim(), why = $("#rWhy").value.trim();
+  if (!what) { $("#rWhat").focus(); return; }
+  const r = {id: uid36(), kind: rKind, what, why, at: Date.now()};
+  edit(cur, (d) => { d.results.push(r); });
+  $("#rWhat").value = ""; $("#rWhy").value = "";
+  if (r.kind === "deal") toast("成約！", "なぜ取れたかを書いておくと、引き継ぎになる。", true);
+});
+
+/* ---------- 今日聞いた人 ---------- */
+function renderHeard(d) {
+  const ul = $("#hList");
+  ul.textContent = "";
+  (d.heard || []).forEach((h) => {
+    const li = el("li");
+    const body = el("div");
+    body.append(el("div", "tx", h.who), el("div", "why", "やったこと：" + (h.did || "") + "\nどうだった：" + (h.how || "")));
+    li.append(body, delBtn("この記録を消す", () => edit(cur, (x) => { x.heard = x.heard.filter((z) => z.id !== h.id); })));
+    ul.append(li);
+  });
+}
+$("#hAdd").addEventListener("click", () => {
+  const who = $("#hWho").value.trim();
+  if (!who) { $("#hWho").focus(); return; }
+  const h = {id: uid36(), who, did: $("#hDid").value.trim(), how: $("#hHow").value.trim(), at: Date.now()};
+  edit(cur, (d) => { d.heard.push(h); });
+  $("#hWho").value = ""; $("#hDid").value = ""; $("#hHow").value = "";
+});
+
+/* ---------- 夜の10分と送信 ---------- */
+function renderNight(d) {
+  setVal("kaizen", d.kaizen || "");
+  setVal("nextAct", d.next || "");
+  const st = $("#sendStatus");
+  if (st.dataset.hold && st.dataset.hold !== cur) { delete st.dataset.hold; delete st.dataset.msg; }
+  st.classList.remove("err");
+  let sheet = "";
+  if (d.sentAt) {
+    const changed = (d.editedAt || 0) > (d.sheetDone || d.sentAt);
+    if (sheetPending(d)) { sheet = pendingText(); if (syncErr && hasConf() && isOnline() && !flushing) st.classList.add("err"); }
+    else sheet = changed ? "送ったあとに変更があります。もう一度送ると、同じ行が書き換わります。" : hhmm(d.sheetDone || d.sentAt) + " にスプシへ送りました。";
+    $("#send").textContent = !sheetPending(d) && changed ? "もう一度送る" : "送り直す";
+  } else $("#send").textContent = "スプシに送る";
+  st.textContent = st.dataset.hold ? st.dataset.msg + (sheet ? "\n" + sheet : "") : sheet;
+}
+bindText("kaizen", (d, v) => { d.kaizen = v; });
+bindText("nextAct", (d, v) => { d.next = v; });
+function joinKind(d, k) {
+  return (d.memos || []).filter((m) => m.kind === k).sort((a, b) => a.at - b.at).map((m) => hhmm(m.at) + " " + m.text).join("\n");
+}
+function joinResults(d, kinds) {
+  return (d.results || []).filter((r) => kinds.includes(r.kind)).sort((a, b) => a.at - b.at)
+    .map((r) => (r.kind === "deal" ? "【成約】" : "") + r.what + (r.why ? "\n→なぜ：" + r.why : "")).join("\n");
+}
+function reflRow(key, d) {
+  return ["'" + key, cell(joinKind(d, "did")), cell(joinKind(d, "felt")), cell(joinKind(d, "hard")), cell(joinKind(d, "note")),
+    cell(joinResults(d, ["good", "deal"])), cell(joinResults(d, ["bad"])), cell(d.kaizen || ""), cell(d.next || ""),
+    cell((d.heard || []).map((h) => h.who + "：" + (h.did || "") + "／" + (h.how || "")).join("\n"))];
+}
+function habitRow(key, d) {
+  const w = d.words || {}, r = d.read || {}, o = d.one || {};
+  return ["'" + key, w.morning || 0, w.move || 0, w.night || 0, wordsTotal(d),
+    cell(r.done ? [r.book, r.ch].filter(Boolean).join("・") || "読んだ" : ""), cell(r.summary || ""),
+    cell(o.on ? o.who || "" : ""), cell(o.on ? [o.q1, o.q2, o.q3].filter((q) => (q || "").trim()).join("\n") : ""), cell(o.on ? o.after || "" : "")];
+}
+function hasHabit(d) {
+  return wordsTotal(d) || (d.read && (d.read.done || (d.read.summary || "").trim())) || (d.one && d.one.on);
+}
+function sendDay() {
+  const st = $("#sendStatus");
+  st.classList.remove("err");
+  delete st.dataset.hold; delete st.dataset.msg;
+  const key = cur;
+  const d = getDay(key);
+  if (!hasRefl(d)) { st.textContent = "まだ何も書いていません。1行だけでも書いてから送ろう。"; return; }
+  const before = streakInfo();
+  const now = Date.now();
+  /* 電波が無くても、押した時点でこの日は「送った」扱い。スプシへは電波があるときに届く */
+  save(key, (x) => { x.sentAt = now; x.sheetWant = now; x.editedAt = Math.min(x.editedAt || 0, now); });
+  scheduleFlush(0);
+  if (key === dayKey(new Date()) && !before.doneToday) celebrate(streakInfo().n, key);
+  else render();
+}
+$("#send").addEventListener("click", sendDay);
+
+/* ---------- お祝い ---------- */
+let toastTimer = null;
+function toast(big, small, gold) {
+  const t = $("#toast");
+  t.textContent = "";
+  t.className = "toast" + (gold ? " gold" : "");
+  t.append(el("b", "", big), el("span", "", small));
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, gold ? 7000 : 3500);
+}
+function celebrate(n, key) {
+  const left = habits(cur).filter((h) => h.state === "todo" || h.state === "warn").map((h) => h.lab);
+  const st = $("#sendStatus");
+  st.dataset.hold = key;
+  st.dataset.msg = "送った！ " + n + "日連続。" + (left.length ? "まだ：" + left.join("・") + "。" : "") + "スマホを閉じる前に「おやすみ」を押そう。";
+  render();
+  if (MILESTONES.includes(n)) {
+    const r = (settings.rewards || {})[n];
+    toast(n + "日連続！", r ? "ご褒美：" + r : "ご褒美が届いた。ホームで決めよう。", true);
+  } else toast(n + "日連続", n === 1 ? "最初の1日。ここから。" : "今日も続いた。");
+}
+
+/* ---------- 学び ---------- */
+function renderLearn(d) {
+  const w = d.words || {}, wt = wordsTotal(d);
+  $("#wTotal").textContent = wt;
+  $("#wBar").style.width = Math.min(100, wt / WORD_GOAL * 100) + "%";
+  $("#wMsg").textContent = wt >= WORD_GOAL ? "目標達成！" : wt >= WORD_MIN ? "最低ラインはクリア。あと " + (WORD_GOAL - wt) + "語で目標。" : "あと " + (WORD_MIN - wt) + "語で最低ライン。";
+  const box = $("#slots");
+  if (!box.contains(document.activeElement)) {
+    box.textContent = "";
+    SLOTS.forEach(([k, l]) => {
+      const s = el("div", "slot");
+      s.append(el("span", "nm", l));
+      const inp = el("input");
+      inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric";
+      inp.value = String(w[k] || 0);
+      inp.setAttribute("aria-label", l + "に触れた単語の数");
+      inp.addEventListener("change", () => { const n = Math.max(0, parseInt(inp.value, 10) || 0); edit(cur, (x) => { x.words[k] = n; }); });
+      const pm = el("div", "pm");
+      [[-10, "−10"], [10, "+10"]].forEach(([dv, tl]) => {
+        const b = el("button", "", tl);
+        b.type = "button";
+        b.setAttribute("aria-label", l + "の単語を" + tl);
+        b.addEventListener("click", () => {
+          const before = wordsTotal(getDay(cur));
+          edit(cur, (x) => { x.words[k] = Math.max(0, (x.words[k] || 0) + dv); });
+          const after = wordsTotal(getDay(cur));
+          if (before < WORD_GOAL && after >= WORD_GOAL) toast("50語！", "今日の目標達成。");
+          else if (before < WORD_MIN && after >= WORD_MIN) toast("10語クリア", "最低ラインは越えた。");
+        });
+        pm.append(b);
+      });
+      s.append(inp, pm);
+      box.append(s);
+    });
+  }
+  const r = d.read || {};
+  const lr = lastRead(shift(cur, -1));
+  $("#readMsg").textContent = r.done ? "今日読んだ。" : lr === null ? "まだ記録がありません。" : "最後に読んだのは " + diffDays(lr, cur) + "日前（" + label(lr) + "）。";
+  setVal("rBook", r.book != null ? r.book : (settings.lastBook || ""));
+  setVal("rCh", r.ch || "");
+  $("#rDone").checked = !!r.done;
+  setVal("summary", r.summary || "");
+  const o = d.one || {};
+  $("#oneOn").checked = !!o.on;
+  $("#oneBody").hidden = !o.on;
+  setVal("oneWho", o.who || "");
+  setVal("oneQ1", o.q1 || ""); setVal("oneQ2", o.q2 || ""); setVal("oneQ3", o.q3 || "");
+  setVal("oneAfter", o.after || "");
+}
+bindText("rBook", (d, v) => { d.read.book = v; });
+bindText("rCh", (d, v) => { d.read.ch = v; });
+bindText("summary", (d, v) => { d.read.summary = v; });
+$("#rBook").addEventListener("change", (e) => { const v = e.target.value.trim(); if (v && v !== settings.lastBook) saveSettings((x) => { x.lastBook = v; }); });
+$("#rDone").addEventListener("change", (e) => {
+  const on = e.target.checked;
+  const book = $("#rBook").value;
+  edit(cur, (d) => { d.read.done = on; if (book && d.read.book == null) d.read.book = book; });
+  if (on) toast("1章読んだ", "次は1分で要約しよう。");
+});
+$("#oneOn").addEventListener("change", (e) => { const on = e.target.checked; edit(cur, (d) => { d.one.on = on; }); });
+bindText("oneWho", (d, v) => { d.one.who = v; });
+bindText("oneQ1", (d, v) => { d.one.q1 = v; });
+bindText("oneQ2", (d, v) => { d.one.q2 = v; });
+bindText("oneQ3", (d, v) => { d.one.q3 = v; });
+bindText("oneAfter", (d, v) => { d.one.after = v; });
+
+/* 1分で話す */
+let tick = null, endAt = 0;
+function stopTimer() { clearInterval(tick); tick = null; $("#timer").hidden = true; $("#oneMin").textContent = "1分で話す"; }
+$("#oneMin").addEventListener("click", () => {
+  if (tick) { stopTimer(); if (dict && dict.active()) dict.stop().catch(() => {}); return; }
+  if (dict) {
+    if (dict.active()) dict.stop().catch(() => {});
+    micTarget = "summary";
+    dict.start().catch((e) => {
+      const code = e && e.code;
+      if (code === "not_granted" || code === "unavailable") $("#micNote").textContent = "ここでは声を文字にできません。タイマーだけ動かすので、話したあとに打ってね。";
+      setMicUI();
+    });
+    setMicUI();
+  }
+  endAt = Date.now() + 60000;
+  $("#timer").hidden = false;
+  $("#timer").textContent = "60";
+  $("#oneMin").textContent = "止める";
+  tick = setInterval(() => {
+    const s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    $("#timer").textContent = String(s);
+    if (s <= 0) { stopTimer(); if (dict && dict.active()) dict.stop().catch(() => {}); toast("1分！", "要約を読み返してみよう。"); }
+  }, 250);
+});
+
+/* ---------- お金 ---------- */
+function moneyRow(key, m) {
+  return ["'" + key, "'" + hhmm(m.at), m.type === "in" ? "収入" : "支出", m.cat, cell(m.text || ""), m.amount,
+    m.cur === "JPY" ? "円" : "GHS",
+    m.type === "in" ? "" : (PAY.find((p) => p[0] === m.pay) || ["", ""])[1],
+    m.type === "in" ? "" : (KEIHI.find((p) => p[0] === m.keihi) || ["", ""])[1]];
+}
+function moneyPending(d) {
+  const ms = d.money || [];
+  return ms.filter((m) => !m.sent || m.dirty).length + (d.moneyDel || []).filter((x) => x.id).length;
+}
+function renderMoneyForm() {
+  seg($("#mType"), [["out", "支出"], ["in", "収入"]], mf.type, (v) => { mf.type = v; mf.cat = CATS[v][0]; renderMoneyForm(); });
+  seg($("#mCur"), [["GHS", "GHS"], ["JPY", "円"]], mf.cur, (v) => { mf.cur = v; renderMoneyForm(); });
+  seg($("#mCat"), CATS[mf.type].map((c) => [c, c]), mf.cat, (v) => { mf.cat = v; renderMoneyForm(); });
+  seg($("#mPay"), PAY, mf.pay, (v) => { mf.pay = v; renderMoneyForm(); });
+  seg($("#mKeihi"), KEIHI, mf.keihi, (v) => { mf.keihi = v; renderMoneyForm(); });
+  $("#mOutOnly").hidden = mf.type !== "out";
+}
+function addMoney() {
+  const a = $("#mAmt");
+  const n = parseFloat(String(a.value).replace(/[,，\s]/g, ""));
+  if (!(n > 0)) { $("#mState").textContent = "金額を入れてください。"; a.focus(); return; }
+  const m = {id: uid36(), type: mf.type, cat: mf.cat, text: $("#mText").value.trim(), amount: Math.round(n * 100) / 100, cur: mf.cur, at: Date.now()};
+  if (mf.type === "out") { m.pay = mf.pay; m.keihi = mf.keihi; }
+  save(cur, (d) => { d.money.push(m); });
+  a.value = ""; $("#mText").value = "";
+  $("#mState").textContent = (m.type === "in" ? "収入 " : "支出 ") + fmt(m.amount, m.cur) + " を追加しました。";
+}
+$("#mAdd").addEventListener("click", addMoney);
+$("#mAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMoney(); } });
+$("#mText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMoney(); } });
+function setKeihi(key, id, v) {
+  save(key, (x) => { const t = x.money.find((z) => z.id === id); if (t) { t.keihi = v; if (t.sent) t.dirty = true; } });
+}
+function renderMoney(d) {
+  const ul = $("#mList");
+  ul.textContent = "";
+  const ms = (d.money || []).slice().sort((a, b) => a.at - b.at);
+  if (!ms.length) ul.append(el("li", "empty", "この日のお金はまだありません。"));
+  ms.forEach((m) => {
+    const li = el("li");
+    const body = el("div");
+    body.append(el("div", "tx", m.cat + (m.text ? "　" + m.text : "")));
+    if (m.type === "out") {
+      body.append(el("span", "meta", (PAY.find((p) => p[0] === m.pay) || ["", ""])[1] + "　"));
+      const k = KEIHI.find((p) => p[0] === m.keihi) || KEIHI[0];
+      const b = el("button", "badge " + k[0], "経費：" + k[1]);
+      b.type = "button";
+      b.setAttribute("aria-label", "経費になるかを切り替える（今：" + k[1] + "）");
+      b.addEventListener("click", () => { const i = KEIHI.findIndex((p) => p[0] === m.keihi); setKeihi(cur, m.id, KEIHI[(i + 1) % KEIHI.length][0]); });
+      body.append(b);
+    }
+    const amt = el("div", "money" + (m.type === "in" ? " in" : ""), (m.type === "in" ? "+" : "−") + fmt(m.amount, m.cur));
+    li.append(el("span", "tm", hhmm(m.at)), body, amt, delBtn("このお金の記録を消す", () => save(cur, (x) => {
+      x.money = x.money.filter((z) => z.id !== m.id);
+      if (m.sent) { x.moneyDel = x.moneyDel || []; x.moneyDel.push({id: m.id, time: hhmm(m.at)}); }
+    })));
+    ul.append(li);
+  });
+  const p = moneyPending(d);
+  $("#mSendStatus").textContent = moneyWanted(d) ? pendingText() : "";
+  $("#mPending").textContent = p ? "スプシに未送信 " + p + "件" + (moneyWanted(d) ? "（" + (isOnline() && hasConf() ? "送る順番待ち" : "電波が戻ったら送る") + "）" : "") : (ms.length ? "全部スプシに送ってあります" : "");
+  renderMonth();
+}
+function renderMonth() {
+  const month = cur.slice(0, 7);
+  $("#monthTitle").textContent = Number(month.slice(5)) + "月の合計";
+  const agg = {}, unknown = [];
+  Object.keys(days).sort().forEach((k) => {
+    (days[k].money || []).forEach((m) => {
+      if (m.type === "out" && m.keihi === "unknown") unknown.push([k, m]);
+      if (!k.startsWith(month)) return;
+      const a = agg[m.cur] || (agg[m.cur] = {out: 0, in: 0, keihi: 0, cats: {}});
+      if (m.type === "in") a.in += m.amount;
+      else { a.out += m.amount; a.cats[m.cat] = (a.cats[m.cat] || 0) + m.amount; if (m.keihi === "yes") a.keihi += m.amount; }
+    });
+  });
+  const box = $("#monthSum");
+  box.textContent = "";
+  const curs = ["GHS", "JPY"].filter((c) => agg[c]);
+  if (!curs.length) box.append(el("p", "empty", "この月の記録はまだありません。"));
+  curs.forEach((c) => {
+    const a = agg[c];
+    box.append(el("p", "cur", c === "JPY" ? "日本円" : "セディ（GHS）"));
+    const t = el("table", "sumtbl");
+    const add = (th, val, cls) => { const tr = el("tr", cls || ""); tr.append(el("th", "", th), el("td", "", val)); t.append(tr); };
+    add("使ったお金", fmt(a.out, c), "bigrow");
+    Object.keys(a.cats).forEach((cat) => add("　" + cat, fmt(a.cats[cat], c)));
+    add("入ったお金", fmt(a.in, c));
+    add("差し引き", (a.in - a.out < 0 ? "−" : "") + fmt(Math.abs(a.in - a.out), c));
+    add("うち経費になる", fmt(a.keihi, c));
+    box.append(t);
+  });
+  const ul = $("#unknownList");
+  ul.textContent = "";
+  if (!unknown.length) ul.append(el("li", "empty", "確かめるものはありません。"));
+  unknown.slice(-20).reverse().forEach(([k, m]) => {
+    const li = el("li");
+    li.append(el("div", "", label(k) + "　" + m.cat + (m.text ? "・" + m.text : "") + "　" + fmt(m.amount, m.cur)));
+    const btns = el("div", "btns");
+    [["yes", "なる"], ["no", "ならない"]].forEach(([v, l]) => {
+      const b = el("button", "badge", l);
+      b.type = "button";
+      b.addEventListener("click", () => setKeihi(k, m.id, v));
+      btns.append(b);
+    });
+    li.append(btns);
+    ul.append(li);
+  });
+}
+$("#mSend").addEventListener("click", () => {
+  const st = $("#mSendStatus");
+  st.classList.remove("err");
+  if (!moneyPending(getDay(cur))) { st.textContent = "送るものはありません。"; return; }
+  save(cur, (x) => { x.moneyWant = Date.now(); });
+  scheduleFlush(0);
+  st.textContent = pendingText();
+});
+
+/* ---------- 音声 ---------- */
+function setMicUI() {
+  document.querySelectorAll("button.mic").forEach((b) => {
+    const on = !!(dict && dict.active() && micTarget === b.dataset.target);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "止める" : "話す";
+  });
+}
+document.querySelectorAll("button.mic").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (!dict) return;
+    const target = b.dataset.target;
+    if (dict.active() && micTarget === target) { dict.stop().catch(() => {}); return; }
+    if (dict.active()) dict.stop().catch(() => {});
+    micTarget = target;
+    dict.start().catch((e) => {
+      const code = e && e.code;
+      if (code === "not_granted" || code === "unavailable") document.querySelectorAll("button.mic").forEach((x) => { x.hidden = true; });
+      else if (code === "rate_limited") notice("今は音声入力が混み合っています。少し待ってから押してください。");
+      setMicUI();
+    });
+    setMicUI();
+  });
+});
+
+/* ---------- 起動 ---------- */
+async function boot() {
+  renderChips();
+  renderRKind();
+  renderMoneyForm();
+  $("#micNote").textContent = "話して入れるときは、スマホのキーボードのマイクを使ってね。";
+  conf = Object.assign({url: "", key: "", sheetUrl: ""}, lsGet(LS_CONF, {}));
+  dirty = lsGet(LS_DIRTY, {}) || {};
+  const saved = lsGet(LS_DAYS, {}) || {};
+  Object.keys(saved).forEach((k) => { const d = saved[k]; if (d && typeof d.date === "string") days[d.date] = norm(d); });
+  settings = lsGet(LS_SET, null) || {rewards: {}, got: {}};
+  settings.rewards = settings.rewards || {}; settings.got = settings.got || {};
+  $("#cUrl").value = conf.url || "";
+  $("#cKey").value = conf.key || "";
+  if (!hasConf()) $("#connBox").open = true;
+  loaded = true;
+  render();
+  /* ブラウザが勝手に記録を消さないように頼む（効かない端末もある） */
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  window.addEventListener("online", () => { pull().then(flush); });
+  window.addEventListener("offline", () => { render(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && hasConf() && isOnline()) pull().then(flush); });
+  setInterval(() => { if (pendingCount() && hasConf() && isOnline()) flush(); }, 60000);
+  if (hasConf() && isOnline()) { await pull(); await flush(); }
+}
+boot();
+}
+</script>
+
+</body>
+</html>

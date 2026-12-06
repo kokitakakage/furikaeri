@@ -1,0 +1,15 @@
+{
+  "name": "毎日の振り返り",
+  "short_name": "振り返り",
+  "description": "毎日の振り返り・習慣・睡眠・お金の記録（電波が無くても使える）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0c6a3d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
