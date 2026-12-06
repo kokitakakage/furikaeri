@@ -173,6 +173,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 .kin .kl{font-size:13px;color:var(--sub);display:block}
 .kin b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
 .kin .kn{font-size:13px;color:var(--sub);margin:2px 0 0}
+.kinrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
+.kinrow label{font-size:14px;font-weight:700}
+.kinrow input{width:90px;text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:20px;padding:4px}
+.kinrow button{border:1px solid var(--green);background:var(--bg);color:var(--green);border-radius:8px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .slot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;text-align:center}
 .slot .nm{font-size:13px;font-weight:700;color:var(--sub)}
@@ -492,14 +496,41 @@ const PAY = [["cash","現金"],["card","カード"]];
 const KEIHI = [["no","ならない"],["yes","なる"],["unknown","わからない"]];
 const MILESTONES = [3,7,14,30,60,100];
 const WORD_MIN = 10, WORD_GOAL = 50, READ_EVERY = 3;
-/* 金フレ 1周の計画（日付・教材・はじめの番号・おわりの番号）。スプシ「金フレ 1周 PDCA」の毎日タブと同じ */
-const KINFURE = [
-  ["2026-12-07","単語",501,550],["2026-12-08","単語",551,600],["2026-12-09","単語",601,650],["2026-12-10","単語",651,700],
-  ["2026-12-11","単語",701,750],["2026-12-12","単語",751,800],["2026-12-13","単語",801,850],["2026-12-14","単語",851,900],
-  ["2026-12-15","単語",901,950],["2026-12-16","単語",951,1000],["2026-12-17","多義語",1,44],["2026-12-18","多義語",45,88],
-  ["2026-12-19","定型表現",1,60],["2026-12-20","定型表現",61,120]];
-function kinfure(k) { return KINFURE.find((x) => x[0] === k) || null; }
-function kinText(x) { return x[1] + " " + x[2] + "〜" + x[3]; }
+/* 金フレ 1周。本の順に通し番号 1〜708 をふる（単語 501〜1000 → 多義語 1〜88 → 定型表現 1〜120）。
+   1日の予定数はスプシ「金フレ 1周 PDCA」の毎日タブと同じ。範囲はその日までに進んだ数（d.kin）から決まる */
+const KIN_PARTS = [["単語", 501, 1000], ["多義語", 1, 88], ["定型表現", 1, 120]];
+const KIN_TOTAL = KIN_PARTS.reduce((s, p) => s + p[2] - p[1] + 1, 0);
+const KIN_PLAN = {"2026-12-07":50,"2026-12-08":50,"2026-12-09":50,"2026-12-10":50,"2026-12-11":50,"2026-12-12":50,"2026-12-13":50,
+  "2026-12-14":50,"2026-12-15":50,"2026-12-16":50,"2026-12-17":44,"2026-12-18":44,"2026-12-19":60,"2026-12-20":60};
+const KIN_DAYS = Object.keys(KIN_PLAN), KIN_FIRST = KIN_DAYS[0], KIN_LAST = KIN_DAYS[KIN_DAYS.length - 1];
+/* 通し番号 s〜e を本の範囲に（例：「単語 981〜1000、多義語 1〜30」） */
+function kinRange(s, e) {
+  const out = [];
+  let base = 0;
+  KIN_PARTS.forEach(([m, a, b]) => {
+    const n = b - a + 1, lo = Math.max(s, base + 1), hi = Math.min(e, base + n);
+    if (lo <= hi) out.push(m + " " + (a + lo - base - 1) + "〜" + (a + hi - base - 1));
+    base += n;
+  });
+  return out.join("、");
+}
+function kinAt(p) { return kinRange(p, p).replace(/〜\d+$/, ""); }
+/* k の前の日までに進んだ数。記録の無い過去の日は 0、今日から先の日は予定どおり進むと見る */
+function kinDone(k) {
+  const today = dayKey(new Date());
+  let n = 0;
+  for (let x = KIN_FIRST; x < k; x = shift(x, 1)) {
+    const v = getDay(x).kin;
+    n += v != null ? v : (x >= today ? (KIN_PLAN[x] || 0) : 0);
+  }
+  return Math.min(n, KIN_TOTAL);
+}
+/* その日の範囲（通し番号）。始まる前の日は null */
+function kinDay(k) {
+  if (k < KIN_FIRST) return null;
+  const s = kinDone(k) + 1, plan = KIN_PLAN[k] || 0;
+  return {s, e: Math.min(s + plan - 1, KIN_TOTAL), plan};
+}
 const WD = ["日","月","火","水","木","金","土"];
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
@@ -628,8 +659,9 @@ function habits(k) {
   const rs = d.results || [];
   daily("why", "うまくいった・いかなかった（なぜ）", rs.length ? "うまくいった " + rs.filter((r) => r.kind !== "bad").length + "・いかなかった " + rs.filter((r) => r.kind === "bad").length : "1つ以上、なぜまで", ["rec", "resultCard"]);
   const wt = wordsTotal(d);
-  const kx = kinfure(k);
-  daily("words", "英単語（最低10・目標50）", wt + " / " + WORD_GOAL + " 語" + (wt >= WORD_GOAL ? "　目標達成" : "") + (kx ? "　金フレ " + kinText(kx) : ""), ["learn", "wordsCard"]);
+  const kx = kinDay(k);
+  const kt = kx && kx.plan && kx.s <= KIN_TOTAL ? "　金フレ " + kinRange(kx.s, kx.e) + (d.kin != null ? "（" + d.kin + "個進んだ）" : "") : "";
+  daily("words", "英単語（最低10・目標50）", wt + " / " + WORD_GOAL + " 語" + (wt >= WORD_GOAL ? "　目標達成" : "") + kt, ["learn", "wordsCard"]);
   const lr = lastRead(k);
   const since = lr === null ? null : diffDays(lr, k);
   let rItem;
@@ -1240,22 +1272,60 @@ function celebrate(n, key) {
 /* ---------- 学び ---------- */
 function renderKinfure(k) {
   const box = $("#kinBox");
+  if (box.contains(document.activeElement)) return;
   box.textContent = "";
-  const first = KINFURE[0], last = KINFURE[KINFURE.length - 1];
-  const x = kinfure(k);
-  if (x) {
-    const i = KINFURE.indexOf(x), nx = KINFURE[i + 1];
-    box.append(el("span", "kl", "金フレ　今日の範囲（" + (i + 1) + " / " + KINFURE.length + " 日目）"));
-    box.append(el("b", "", kinText(x)));
-    box.append(el("span", "saved", "　" + (x[3] - x[2] + 1) + "個"));
-    box.append(el("p", "kn", nx ? "あした：" + kinText(nx) : "これで1周。おつかれさま。"));
-  } else if (k < first[0]) {
-    box.append(el("span", "kl", "金フレ　" + label(first[0]) + " から"));
-    box.append(el("b", "", kinText(first)));
-  } else {
-    box.append(el("span", "kl", "金フレ"));
-    box.append(el("p", "kn", "1周の計画は " + label(last[0]) + " で終わり。"));
+  const t = kinDay(k);
+  if (!t) {
+    box.append(el("span", "kl", "金フレ　" + label(KIN_FIRST) + " から"));
+    box.append(el("b", "", kinRange(1, KIN_PLAN[KIN_FIRST])));
+    return;
   }
+  const d = getDay(k);
+  if (t.s > KIN_TOTAL && d.kin == null) {
+    box.append(el("span", "kl", "金フレ"));
+    box.append(el("b", "", "1周おわり"));
+    box.append(el("p", "kn", "おつかれさま。"));
+    return;
+  }
+  const i = KIN_DAYS.indexOf(k);
+  box.append(el("span", "kl", "金フレ　今日の範囲" + (i >= 0 ? "（" + (i + 1) + " / " + KIN_DAYS.length + " 日目）" : "")));
+  if (t.plan && t.s <= KIN_TOTAL) {
+    box.append(el("b", "", kinRange(t.s, t.e)));
+    box.append(el("span", "saved", "　" + (t.e - t.s + 1) + "個"));
+  } else if (t.s <= KIN_TOTAL) {
+    box.append(el("p", "kn", "計画は " + label(KIN_LAST) + " で終わり。続きは " + kinAt(t.s) + " から（残り " + (KIN_TOTAL - t.s + 1) + "個）"));
+  }
+  /* 今日進んだ数 */
+  const row = el("div", "kinrow");
+  const lab = el("label", "", "今日進んだ数");
+  lab.htmlFor = "kinIn";
+  const inp = el("input");
+  inp.id = "kinIn"; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric"; inp.placeholder = "まだ";
+  inp.value = d.kin != null ? String(d.kin) : "";
+  inp.addEventListener("change", () => {
+    const v = inp.value.trim();
+    edit(k, (x) => { if (v === "") delete x.kin; else x.kin = Math.max(0, parseInt(v, 10) || 0); });
+  });
+  row.append(lab, inp);
+  if (t.plan && t.s <= KIN_TOTAL) {
+    const b = el("button", "", "予定どおり");
+    b.type = "button";
+    b.addEventListener("click", () => edit(k, (x) => { x.kin = t.e - t.s + 1; }));
+    row.append(b);
+  }
+  box.append(row);
+  /* あしたの範囲と、予定との差 */
+  const nt = kinDay(shift(k, 1));
+  if (nt.s > KIN_TOTAL) box.append(el("p", "kn", "これで1周。おつかれさま。"));
+  else if (nt.plan) box.append(el("p", "kn", "あした：" + kinRange(nt.s, nt.e)));
+  let got = 0, want = 0;
+  for (let x = KIN_FIRST; x <= k; x = shift(x, 1)) {
+    const v = getDay(x).kin;
+    if (v != null) got += v;
+    if (x < k || v != null) want += KIN_PLAN[x] || 0;
+  }
+  const diff = got - Math.min(want, KIN_TOTAL);
+  box.append(el("p", "kn", "進んだ合計 " + Math.min(got, KIN_TOTAL) + " / " + KIN_TOTAL + "　予定との差 " + (diff > 0 ? "+" : "") + diff));
 }
 function renderLearn(d) {
   const w = d.words || {}, wt = wordsTotal(d);
