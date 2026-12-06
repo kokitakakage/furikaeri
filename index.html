@@ -169,6 +169,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 .prog i{display:block;height:100%;background:var(--green);border-radius:6px}
 .prog .minmark{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
 .big{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:34px;color:var(--green);font-variant-numeric:tabular-nums}
+.kin{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.kin .kl{font-size:13px;color:var(--sub);display:block}
+.kin b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.kin .kn{font-size:13px;color:var(--sub);margin:2px 0 0}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .slot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;text-align:center}
 .slot .nm{font-size:13px;font-weight:700;color:var(--sub)}
@@ -376,6 +380,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
       <div class="col">
         <div class="card" id="wordsCard">
           <div class="cardhd"><h3>英単語</h3><span>最低10・目標50</span></div>
+          <div class="kin" id="kinBox"></div>
           <div><span class="big" id="wTotal">0</span><span class="saved"> / 50 語</span></div>
           <div class="prog"><i id="wBar" style="width:0"></i><span class="minmark" style="left:20%"></span></div>
           <p class="saved" id="wMsg"></p>
@@ -487,6 +492,14 @@ const PAY = [["cash","現金"],["card","カード"]];
 const KEIHI = [["no","ならない"],["yes","なる"],["unknown","わからない"]];
 const MILESTONES = [3,7,14,30,60,100];
 const WORD_MIN = 10, WORD_GOAL = 50, READ_EVERY = 3;
+/* 金フレ 1周の計画（日付・教材・はじめの番号・おわりの番号）。スプシ「金フレ 1周 PDCA」の毎日タブと同じ */
+const KINFURE = [
+  ["2026-12-07","単語",501,550],["2026-12-08","単語",551,600],["2026-12-09","単語",601,650],["2026-12-10","単語",651,700],
+  ["2026-12-11","単語",701,750],["2026-12-12","単語",751,800],["2026-12-13","単語",801,850],["2026-12-14","単語",851,900],
+  ["2026-12-15","単語",901,950],["2026-12-16","単語",951,1000],["2026-12-17","多義語",1,44],["2026-12-18","多義語",45,88],
+  ["2026-12-19","定型表現",1,60],["2026-12-20","定型表現",61,120]];
+function kinfure(k) { return KINFURE.find((x) => x[0] === k) || null; }
+function kinText(x) { return x[1] + " " + x[2] + "〜" + x[3]; }
 const WD = ["日","月","火","水","木","金","土"];
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
@@ -615,7 +628,8 @@ function habits(k) {
   const rs = d.results || [];
   daily("why", "うまくいった・いかなかった（なぜ）", rs.length ? "うまくいった " + rs.filter((r) => r.kind !== "bad").length + "・いかなかった " + rs.filter((r) => r.kind === "bad").length : "1つ以上、なぜまで", ["rec", "resultCard"]);
   const wt = wordsTotal(d);
-  daily("words", "英単語（最低10・目標50）", wt + " / " + WORD_GOAL + " 語" + (wt >= WORD_GOAL ? "　目標達成" : ""), ["learn", "wordsCard"]);
+  const kx = kinfure(k);
+  daily("words", "英単語（最低10・目標50）", wt + " / " + WORD_GOAL + " 語" + (wt >= WORD_GOAL ? "　目標達成" : "") + (kx ? "　金フレ " + kinText(kx) : ""), ["learn", "wordsCard"]);
   const lr = lastRead(k);
   const since = lr === null ? null : diffDays(lr, k);
   let rItem;
@@ -1224,8 +1238,28 @@ function celebrate(n, key) {
 }
 
 /* ---------- 学び ---------- */
+function renderKinfure(k) {
+  const box = $("#kinBox");
+  box.textContent = "";
+  const first = KINFURE[0], last = KINFURE[KINFURE.length - 1];
+  const x = kinfure(k);
+  if (x) {
+    const i = KINFURE.indexOf(x), nx = KINFURE[i + 1];
+    box.append(el("span", "kl", "金フレ　今日の範囲（" + (i + 1) + " / " + KINFURE.length + " 日目）"));
+    box.append(el("b", "", kinText(x)));
+    box.append(el("span", "saved", "　" + (x[3] - x[2] + 1) + "個"));
+    box.append(el("p", "kn", nx ? "あした：" + kinText(nx) : "これで1周。おつかれさま。"));
+  } else if (k < first[0]) {
+    box.append(el("span", "kl", "金フレ　" + label(first[0]) + " から"));
+    box.append(el("b", "", kinText(first)));
+  } else {
+    box.append(el("span", "kl", "金フレ"));
+    box.append(el("p", "kn", "1周の計画は " + label(last[0]) + " で終わり。"));
+  }
+}
 function renderLearn(d) {
   const w = d.words || {}, wt = wordsTotal(d);
+  renderKinfure(cur);
   $("#wTotal").textContent = wt;
   $("#wBar").style.width = Math.min(100, wt / WORD_GOAL * 100) + "%";
   $("#wMsg").textContent = wt >= WORD_GOAL ? "目標達成！" : wt >= WORD_MIN ? "最低ラインはクリア。あと " + (WORD_GOAL - wt) + "語で目標。" : "あと " + (WORD_MIN - wt) + "語で最低ライン。";
