@@ -177,6 +177,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 .kinrow label{font-size:14px;font-weight:700}
 .kinrow input{width:90px;text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:20px;padding:4px}
 .kinrow button{border:1px solid var(--green);background:var(--bg);color:var(--green);border-radius:8px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.ghch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.ghch button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:48px;padding:2px;font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center;line-height:1.2}
+.ghch button.on{background:var(--green);border-color:var(--green);color:var(--bg)}
+.ghch button small{font-size:11px;font-weight:400}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .slot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;text-align:center}
 .slot .nm{font-size:13px;font-weight:700;color:var(--sub)}
@@ -410,6 +414,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
       <div class="col">
         <div class="card" id="readCard">
           <div class="cardhd"><h3>読書</h3><span>3日に1回・終業後</span></div>
+          <div class="kin" id="ghBox"></div>
           <p class="saved" id="readMsg"></p>
           <label class="lbl" for="rBook">本</label>
           <input type="text" id="rBook" placeholder="例：ガーナの本" autocomplete="off">
@@ -530,6 +535,15 @@ function kinDay(k) {
   if (k < KIN_FIRST) return null;
   const s = kinDone(k) + 1, plan = KIN_PLAN[k] || 0;
   return {s, e: Math.min(s + plan - 1, KIN_TOTAL), plan};
+}
+/* ガーナの本。1〜4章は12月より前に読んだ。12月の目標は 5〜13章の9章を、最後の週を除いて 12/20 までに読み切る。
+   1日の量は決めない。読み終えた章をその日の d.gch（章番号の配列）に入れる */
+const GH_BOOK = "ガーナの本", GH_FROM = 5, GH_TO = 13, GH_N = GH_TO - GH_FROM + 1, GH_END = "2026-12-20";
+/* 章番号 → 読み終えた日 */
+function ghRead() {
+  const m = {};
+  Object.keys(days).sort().forEach((k) => (days[k].gch || []).forEach((c) => { if (!(c in m)) m[c] = k; }));
+  return m;
 }
 const WD = ["日","月","火","水","木","金","土"];
 const $ = (s) => document.querySelector(s);
@@ -668,6 +682,8 @@ function habits(k) {
   if (d.read && d.read.done) rItem = {state: "done", tag: "できた", sub: "今日読んだ" + ((d.read.summary || "").trim() ? "・要約あり" : "・要約はまだ")};
   else if (since !== null && since < READ_EVERY) rItem = {state: "ok", tag: "OK", sub: since + "日前に読んだ。あと" + (READ_EVERY - since) + "日以内に"};
   else rItem = {state: since === null ? "todo" : "warn", tag: since === null ? "まだ" : since + "日読んでいない", sub: "1章＋1分で要約"};
+  const ghn = Object.keys(ghRead()).length;
+  rItem.sub += "　" + GH_BOOK + " " + ghn + " / " + GH_N + " 章";
   list.push(Object.assign({id: "read", lab: "読書（3日に1回）", go: ["learn", "readCard"]}, rItem));
   const hd = (d.heard || []).length;
   list.push({id: "heard", lab: "インターン生に1人聞く", sub: "できる日だけ", go: ["rec", "heardCard"], state: hd ? "done" : "soft", tag: hd ? "できた" : "できる日に"});
@@ -1327,7 +1343,59 @@ function renderKinfure(k) {
   const diff = got - Math.min(want, KIN_TOTAL);
   box.append(el("p", "kn", "進んだ合計 " + Math.min(got, KIN_TOTAL) + " / " + KIN_TOTAL + "　予定との差 " + (diff > 0 ? "+" : "") + diff));
 }
+function renderGhana() {
+  const box = $("#ghBox");
+  box.textContent = "";
+  const m = ghRead(), n = Object.keys(m).length;
+  box.append(el("span", "kl", GH_BOOK + "　12月の目標：" + GH_FROM + "〜" + GH_TO + "章の" + GH_N + "章（" + label(GH_END) + " まで）"));
+  box.append(el("b", "", n + " / " + GH_N + " 章"));
+  box.append(el("span", "saved", "　読み終えた"));
+  const bar = el("div", "prog"), fill = el("i");
+  fill.style.width = (n / GH_N * 100) + "%";
+  bar.append(fill);
+  box.append(bar);
+  const grid = el("div", "ghch");
+  for (let c = GH_FROM; c <= GH_TO; c++) {
+    const at = m[c], b = el("button", at ? "on" : "");
+    b.type = "button";
+    b.append(document.createTextNode("第" + c + "章"));
+    if (at) b.append(el("small", "", at.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/")));
+    b.setAttribute("aria-pressed", at ? "true" : "false");
+    b.setAttribute("aria-label", "第" + c + "章" + (at ? "（" + label(at) + " に読んだ）" : "（まだ）"));
+    b.addEventListener("click", () => ghTap(c));
+    grid.append(b);
+  }
+  box.append(grid);
+  const left = GH_N - n, today = dayKey(new Date());
+  let msg;
+  if (!left) msg = GH_N + "章 読み切った。おつかれさま。";
+  else if (today <= GH_END) msg = "残り " + left + "章・" + label(GH_END) + " まであと " + (diffDays(today, GH_END) + 1) + "日（今日を含む）。読み終えた章を押す。";
+  else msg = label(GH_END) + " を過ぎた。残り " + left + "章。";
+  box.append(el("p", "kn", msg));
+}
+function ghTap(c) {
+  const at = ghRead()[c];
+  if (at && at !== cur) { toast("第" + c + "章", label(at) + " に読んだ記録がある。消すときはその日を開いて押す。"); return; }
+  if (at) {
+    edit(cur, (d) => {
+      d.gch = (d.gch || []).filter((x) => x !== c);
+      if (!d.gch.length) delete d.gch;
+      if (d.read.ch === "第" + c + "章") d.read.ch = "";
+      if (!d.gch && d.read.book === GH_BOOK && !(d.read.summary || "").trim()) d.read.done = false;
+    });
+    return;
+  }
+  edit(cur, (d) => {
+    d.gch = (d.gch || []).concat(c).sort((a, b) => a - b);
+    d.read.done = true;
+    if (!(d.read.book || "").trim()) d.read.book = GH_BOOK;
+    d.read.ch = d.gch.map((x) => "第" + x + "章").join("・");
+  });
+  const n = Object.keys(ghRead()).length;
+  toast("第" + c + "章 読んだ", n >= GH_N ? GH_N + "章 読み切った！" : n + " / " + GH_N + " 章。次は1分で、自分の言葉で話してみよう。", n >= GH_N);
+}
 function renderLearn(d) {
+  renderGhana();
   const w = d.words || {}, wt = wordsTotal(d);
   renderKinfure(cur);
   $("#wTotal").textContent = wt;
