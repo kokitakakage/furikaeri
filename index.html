@@ -28,109 +28,124 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: a pocket notebook for a working day in Accra, quick by day and calm at night
-   IDEA a training diary: the home page is today's checklist with the chain of days, each other page is one kind of practice
-   PICTURE the chain — a five-week grid where sent days are green and fully-done days gold
-   COLOUR white ground, Ghana green for done, gold for night/rewards/all-done, tomato red only for "N日できていない" and errors
+   IDEA a training diary: home is today's checklist with the chain of days; 1on1 is its own place to plan, talk and look back
+   COLOUR pale green ground with white cards, Ghana green for done, gold for night/rewards/"振り返りまだ", tomato red only for misses and errors
    TYPE Zen Kaku Gothic New 900 for headings and numbers + Noto Sans JP
-   LAYOUT cover band with streak; four tabs (ホーム / 記録 / 学び / お金); laptop two columns, phone one */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1511);--ink:light-dark(#15201a,#e8efe9);--sub:light-dark(#56635b,#a9b6ad);--green:light-dark(#0c6a3d,#4cc287);--greenfield:light-dark(#0c6a3d,#0f3a25);--gold:#f2b01e;--night:light-dark(#fff6dc,#2c2412);--line:light-dark(#dfe6e1,#2a362f);--panel:light-dark(#f4f8f5,#152019);--red:light-dark(#b8361f,#ff8a70);--redbg:light-dark(#fdeeea,#3a1c15);--soft:light-dark(#b7dcc6,#1f5a3b)}
+   LAYOUT cover band with streak; four tabs (ホーム / 記録 / 1on1 / 学び), bottom bar on phones; laptop two columns, phone one */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f0,#0a100d);--card:light-dark(#ffffff,#131c17);--field:light-dark(#f6f9f7,#0e1511);--ink:light-dark(#15201a,#e8efe9);--sub:light-dark(#57645c,#a3b1a8);--green:light-dark(#0c6a3d,#4cc287);--on-green:light-dark(#ffffff,#06170e);--greenfield:light-dark(#0c6a3d,#0f3a25);--tint:light-dark(#e2f1e8,#173326);--gold:#f2b01e;--night:light-dark(#fff6dc,#2c2412);--line:light-dark(#dbe4de,#26322b);--red:light-dark(#b8361f,#ff8a70);--redbg:light-dark(#fdeeea,#3a1c15);--soft:light-dark(#b7dcc6,#1f5a3b);--shadow:0 1px 2px rgba(10,40,25,.05),0 6px 22px rgba(10,40,25,.06)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;margin:0;line-height:1.3}
 h2{font-size:21px;font-weight:900}
-h3{font-size:17px}
-.band{padding-block:clamp(14px,3vw,26px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h3{font-size:17px;font-weight:900}
+.band{padding-block:clamp(14px,3vw,24px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1080px;margin:0 auto}
-.top{background:var(--greenfield);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:14px}
-.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-.top h1{font-size:clamp(24px,5vw,32px);font-weight:900}
+/* 上の帯 */
+.top{background:var(--greenfield);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:16px}
+.hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(22px,5vw,30px);font-weight:900}
 .datenav{display:flex;align-items:center;gap:6px}
-.datenav button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
+.datenav button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
 .datenav button:disabled{opacity:.35;cursor:default}
-.datenav .ghost{font-size:14px;padding:0 12px}
-#dateLabel{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:19px;min-width:7.5em;text-align:center;white-space:nowrap}
-.streakbar{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.datenav .ghost{font-size:14px;padding:0 12px;font-weight:700}
+#dateLabel{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:18px;min-width:7.5em;text-align:center;white-space:nowrap}
+.streakbar{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
 .fire{display:flex;align-items:baseline;gap:4px;background:var(--gold);color:#2a1d00;border-radius:999px;padding:4px 16px 4px 12px}
 .fire svg{align-self:center}
 .fire b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .fire span{font-weight:700;font-size:14px}
-.smsg{font-size:14px;opacity:.95}
+.smsg{font-size:14px;opacity:.95;flex:1 1 14em}
 .syncpill{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;min-height:34px;cursor:pointer}
 .syncpill.off{background:rgba(0,0,0,.22)}
 .syncpill.wait{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
-.syncpill.bad{background:var(--red);border-color:var(--red)}
-#connBox summary{cursor:pointer;font-weight:700;color:var(--green);min-height:40px;display:flex;align-items:center}
+.syncpill.bad{background:#b8361f;border-color:#b8361f}
 .notice{background:var(--night);border-left:5px solid var(--red);padding:10px max(5vw,16px);font-size:14px}
-.tabs{border-bottom:1px solid var(--line);padding-block:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+/* タブ */
+.tabs{border-bottom:1px solid var(--line);padding-block:6px 0;position:sticky;top:0;background:var(--card);z-index:5}
 .tabs .wrap{display:flex;gap:2px;width:100%}
-.tabs button{flex:1 1 0;max-width:170px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:inherit;font-weight:700;min-height:44px;cursor:pointer;position:relative}
+.tabs button{flex:1 1 0;max-width:180px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:inherit;font-weight:700;min-height:46px;cursor:pointer;position:relative}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(--green)}
-.tabs .dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;margin-left:4px;padding:0 5px;vertical-align:2px}
-.tabs .dot[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tabs .dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;padding:0 5px}
+/* 共通 */
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
 .col{display:grid;gap:16px}
-.cardhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.cardhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .cardhd span{font-size:13px;color:var(--sub)}
 .chips,.seg{display:flex;flex-wrap:wrap;gap:6px}
-.chips{margin-bottom:10px}
-.chips button,.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
-.chips button[aria-checked=true],.seg button[aria-checked=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-textarea,input[type=text],input[type=time],input[type=number]{width:100%;font:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--bg);color:var(--ink)}
-textarea{resize:vertical;line-height:1.6}
+.chips button,.seg button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.chips button[aria-checked=true],.seg button[aria-checked=true],.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+textarea,input[type=text],input[type=time],input[type=number],input[type=date]{width:100%;font:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--field);color:var(--ink)}
+textarea{resize:vertical;line-height:1.65}
 textarea:focus,input:focus{outline:2px solid var(--green);outline-offset:1px}
-.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .grow{flex:1 1 8em}
-button.primary{background:var(--green);color:#fff;border:0;border-radius:8px;padding:0 20px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+button.primary{background:var(--green);color:var(--on-green);border:0;border-radius:10px;padding:0 20px;min-height:46px;font:inherit;font-weight:700;cursor:pointer}
 button.primary:disabled,button.sub:disabled{opacity:.5;cursor:default}
-button.sub,button.mic{background:var(--bg);color:var(--green);border:1px solid var(--green);border-radius:8px;padding:0 14px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
-button.mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button.sub{background:var(--card);color:var(--green);border:1px solid var(--green);border-radius:10px;padding:0 14px;min-height:46px;font:inherit;font-weight:700;cursor:pointer}
+button.wide{width:100%}
 button.textbtn{background:none;border:0;color:var(--green);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:40px;padding:0 4px}
-.partial{font-size:13px;color:var(--sub);font-style:italic}
-.lbl{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+button.danger{background:none;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+button.danger.armed{border-color:var(--red);color:var(--red);font-weight:700}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 6px}
 .hint{font-size:14px;color:var(--sub);margin:4px 0 12px}
 .status{font-size:14px;margin:10px 0 0;white-space:pre-line}
 .status:empty{display:none}
 .status.err{color:var(--red)}
 .saved{font-size:13px;color:var(--sub)}
-.empty{font-size:14px;color:var(--sub);padding:6px 0 10px;margin:0}
+.empty{font-size:14px;color:var(--sub);padding:6px 0 4px;margin:0}
 .link{display:inline-block;margin-top:10px;color:var(--green);font-weight:700}
-.del{background:none;border:1px solid transparent;color:var(--sub);border-radius:6px;min-width:36px;min-height:32px;cursor:pointer;font:inherit;font-size:13px}
+.del{background:none;border:1px solid transparent;color:var(--sub);border-radius:6px;min-width:36px;min-height:34px;cursor:pointer;font:inherit;font-size:13px}
 .del.armed{border-color:var(--red);color:var(--red)}
 time,.tm{font-size:13px;color:var(--sub);padding-top:2px;font-variant-numeric:tabular-nums}
 .tx{white-space:pre-wrap;overflow-wrap:anywhere}
-/* home */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
+details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .st{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:17px}
+details.fold>summary .sm{display:block;font-family:"Noto Sans JP",sans-serif;font-weight:400;font-size:13px;color:var(--sub)}
+details.fold>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.fold[open]>summary{margin-bottom:10px}
+/* ホーム */
+.todayhd{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ring{flex:none}
+.ring text{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:13px;fill:var(--ink)}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.checks button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;min-height:56px;cursor:pointer}
-.checks .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900}
+.checks button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;min-height:58px;cursor:pointer}
+.checks .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-green);font-weight:900;background:var(--card)}
 .checks .done .box{background:var(--green);border-color:var(--green)}
 .checks .ok .box{border-color:var(--green)}
+.checks .soft .box{border-style:dashed}
 .checks .lab{font-weight:700}
 .checks .sub2{display:block;font-size:13px;color:var(--sub);font-weight:400}
 .checks .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .checks .miss{background:var(--redbg);color:var(--red)}
 .checks .fine{color:var(--green)}
 .checks .wait{color:var(--sub)}
+.checks .gold{background:var(--gold);color:#2a1d00}
 .checks li.warn button{border-color:var(--red)}
-.checks li.done button{opacity:.75}
-.alldone{background:var(--gold);color:#2a1d00;border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:10px}
+.checks li.done button{opacity:.72}
+.alldone{background:var(--gold);color:#2a1d00;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:10px}
 .sleephd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sleephd span{font-size:13px;color:var(--sub)}
-.sleeprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:6px}
+.sleeprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:8px}
 .sleeprow label{font-size:13px;font-weight:700;color:var(--sub);display:grid;gap:4px}
 .dur{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:20px;color:var(--green);white-space:nowrap;padding-bottom:8px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .stat b{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:30px;line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--sub)}
 .countdown{grid-column:1/-1;font-size:14px;color:var(--sub);margin:0}
 .grass{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px;max-width:360px}
 .grass .wd{font-size:12px;color:var(--sub);text-align:center}
-.grass .c{aspect-ratio:1;border-radius:5px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--sub)}
+.grass .c{aspect-ratio:1;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--sub)}
 .grass .c.s1{background:var(--soft)}
-.grass .c.s2{background:var(--green);color:#fff}
+.grass .c.s2{background:var(--green);color:var(--on-green)}
 .grass .c.s3{background:var(--gold);color:#2a1d00;font-weight:700}
 .grass .c.today{outline:2px solid var(--ink);outline-offset:1px}
 .grass .c.fut{background:transparent;border:1px dashed var(--line)}
@@ -139,16 +154,17 @@ time,.tm{font-size:13px;color:var(--sub);padding-top:2px;font-variant-numeric:ta
 .plain{list-style:none;margin:0;padding:0}
 .rewards li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .rewards .m{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:18px}
-.rewards .st{grid-column:2;font-size:13px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rewards .st2{grid-column:2;font-size:13px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rewards li.open .m{color:#2a1d00;background:var(--gold);border-radius:8px;text-align:center}
-.rewards li.open .st{color:var(--ink);font-weight:700}
+.rewards li.open .st2{color:var(--ink);font-weight:700}
 .rewards label{display:flex;gap:6px;align-items:center;font-weight:400}
-details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-height:40px;display:flex;align-items:center}
-.hist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.hist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+#connBox summary{cursor:pointer;font-weight:700;color:var(--green);min-height:40px;display:flex;align-items:center}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
 .hist .ok{color:var(--green);font-weight:700;white-space:nowrap}
 .hist .no{color:var(--sub);white-space:nowrap}
 /* 記録 */
+.sec{margin-top:4px}
 .sec h3{font-size:16px;color:var(--green);display:flex;justify-content:space-between;border-bottom:2px solid var(--green);padding-bottom:4px}
 .sec h3 span{font-family:"Noto Sans JP",sans-serif;font-size:13px;color:var(--sub);font-weight:400}
 .sec ul{list-style:none;margin:0 0 14px;padding:0}
@@ -156,63 +172,131 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 .items{list-style:none;margin:10px 0 0;padding:0}
 .items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .kind{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;margin-right:6px;vertical-align:1px}
-.kind.good{background:var(--green);color:#fff}
+.kind.good{background:var(--green);color:var(--on-green)}
 .kind.bad{background:var(--redbg);color:var(--red)}
 .kind.deal{background:var(--gold);color:#2a1d00}
 .why{font-size:14px;color:var(--sub);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .night{background:var(--night);border:2px solid var(--gold)}
 .night label{display:block;font-weight:700;margin:12px 0 4px}
-.fieldrow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.night textarea{background:var(--card)}
 .sendrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 /* 学び */
 .prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px;position:relative}
 .prog i{display:block;height:100%;background:var(--green);border-radius:6px}
 .prog .minmark{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
 .big{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:34px;color:var(--green);font-variant-numeric:tabular-nums}
-.kin{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.kin{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .kin .kl{font-size:13px;color:var(--sub);display:block}
 .kin b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
 .kin .kn{font-size:13px;color:var(--sub);margin:2px 0 0}
 .kinrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
 .kinrow label{font-size:14px;font-weight:700}
 .kinrow input{width:90px;text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:20px;padding:4px}
-.kinrow button{border:1px solid var(--green);background:var(--bg);color:var(--green);border-radius:8px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.kinrow button{border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:8px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .ghch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
-.ghch button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:48px;padding:2px;font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center;line-height:1.2}
-.ghch button.on{background:var(--green);border-color:var(--green);color:var(--bg)}
+.ghch button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:48px;padding:2px;font:inherit;font-weight:700;cursor:pointer;display:grid;place-items:center;line-height:1.2}
+.ghch button.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .ghch button small{font-size:11px;font-weight:400}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.slot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;text-align:center}
+.slot{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;text-align:center}
 .slot .nm{font-size:13px;font-weight:700;color:var(--sub)}
-.slot input{text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;padding:4px}
+.slot input{text-align:center;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px;padding:4px;background:var(--card)}
 .slot .pm{display:flex;gap:4px}
-.slot .pm button{flex:1;border:1px solid var(--green);background:var(--bg);color:var(--green);border-radius:8px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
-.timer{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums;color:var(--red);min-width:3.2em}
+.slot .pm button{flex:1;border:1px solid var(--green);background:var(--card);color:var(--green);border-radius:8px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
+.timer{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums;color:var(--red);min-width:2.4em}
 .check2{display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
 .check2 input{width:22px;height:22px;accent-color:var(--green)}
-/* お金 */
-.amt{display:flex;gap:8px;align-items:center;margin-top:12px}
-.amt input{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:24px;flex:1 1 6em}
-.mlist{list-style:none;margin:0 0 10px;padding:0}
-.mlist li{display:grid;grid-template-columns:3em minmax(0,1fr) auto auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
-.mlist .meta{font-size:13px;color:var(--sub)}
-.money{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-.money.in{color:var(--green)}
-.badge{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:inherit;font-size:12px;padding:2px 10px;min-height:28px;cursor:pointer;margin-top:4px}
-.badge.yes{border-color:var(--green);color:var(--green);font-weight:700}
-.badge.unknown{border-color:var(--gold);background:var(--night)}
-.sumtbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
-.sumtbl th{text-align:left;font-weight:400;color:var(--sub);font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-.sumtbl td{text-align:right;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
-.sumtbl tr.bigrow td{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:22px}
-.cur{font-size:13px;font-weight:700;color:var(--green);margin:14px 0 0}
-.unk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.unk .btns{display:flex;gap:4px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:#fff;border-radius:14px;padding:14px 22px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;max-width:min(92vw,460px);text-align:center}
+/* 1on1 */
+.hero{background:linear-gradient(135deg,#0c6a3d,#13814c);color:#fff;border:0}
+.hero .hl{font-size:13px;font-weight:700;letter-spacing:.06em;opacity:.85}
+.hero h2{font-size:clamp(26px,6vw,34px);margin:2px 0 4px}
+.hero .hm{font-size:15px;opacity:.95;margin:0}
+.hero .hq{font-size:14px;opacity:.85;margin:6px 0 0}
+.hero .row{margin-top:14px}
+.hero .bw{background:#fff;color:#0c6a3d;border:0;border-radius:10px;padding:0 18px;min-height:46px;font:inherit;font-weight:700;cursor:pointer}
+.hero .bo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:0 16px;min-height:46px;font:inherit;font-weight:700;cursor:pointer}
+.olist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.orow{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:62px}
+.odate{display:grid;justify-items:center;background:var(--tint);color:var(--green);border-radius:10px;padding:4px 0;line-height:1.2}
+.odate b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:16px}
+.odate small{font-size:11px;font-weight:700}
+.oname{font-weight:700;display:block}
+.okind{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;background:var(--tint);color:var(--green);margin-left:6px;vertical-align:2px}
+.osub{display:block;font-size:13px;color:var(--sub)}
+.ostate{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.ostate.up{color:var(--sub);border:1px solid var(--line)}
+.ostate.ready{color:var(--green);background:var(--tint)}
+.ostate.todo{background:var(--gold);color:#2a1d00}
+.ostate.done{color:var(--green)}
+.goldcard{border:2px solid var(--gold)}
+.people{display:flex;flex-wrap:wrap;gap:8px}
+.people button{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:6px 14px;min-height:42px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.people small{color:var(--sub);font-weight:400;margin-left:6px}
+.fitems{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fitems li{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}
+.frow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.frow input{font-weight:700;background:var(--card)}
+.fitems textarea{background:var(--card);font-size:15px}
+.back{background:none;border:0;color:var(--green);font:inherit;font-weight:700;font-size:16px;min-height:44px;cursor:pointer;padding:0 6px 0 0}
+.odhead h2{font-size:clamp(24px,5vw,30px)}
+.odname{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.odname .okind{font-size:12px;padding:2px 10px;margin:0}
+.odmeta{color:var(--sub);margin:4px 0 0;font-size:15px}
+.odedit{margin-top:10px}
+.odedit>summary{cursor:pointer;color:var(--green);font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.steps button{border:0;border-radius:10px;min-height:44px;background:none;font:inherit;font-weight:700;color:var(--sub);cursor:pointer}
+.steps button small{display:block;font-size:11px;font-weight:400;line-height:1}
+.steps button[aria-selected=true]{background:var(--green);color:var(--on-green)}
+.stage{margin-top:16px}
+.prev{background:var(--night);border:2px solid var(--gold)}
+.prev p{margin:6px 0 0}
+.prev b{font-size:13px;color:var(--sub)}
+.minds{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.minds li{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.minds b{display:block;font-size:14px;margin-bottom:4px}
+.minds textarea{background:var(--card);font-size:15px}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qs li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px;align-items:center}
+.qs .qn{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;color:var(--green);text-align:center}
+.bigl{list-style:none;margin:0;padding:0}
+.bigl li{font-size:18px;font-weight:700;padding:10px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.bigl li small{display:block;font-size:12px;font-weight:700;color:var(--green)}
+.bigl li:last-child{border-bottom:0}
+.tq{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tq button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:17px;font-weight:700;min-height:54px;cursor:pointer}
+.tq .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-green);background:var(--card)}
+.tq button[aria-pressed=true]{opacity:.6}
+.tq button[aria-pressed=true] .box{background:var(--green);border-color:var(--green)}
+.digs{display:flex;flex-wrap:wrap;gap:6px}
+.digs span{background:var(--tint);color:var(--green);border-radius:999px;padding:6px 14px;font-weight:700}
+.talktop{background:var(--night);border:2px solid var(--gold)}
+.aq{list-style:none;margin:0;padding:0}
+.aq li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.aq li:last-child{border-bottom:0}
+.aq .seg button{min-height:36px;padding:4px 12px;font-size:13px}
+.aq small{color:var(--sub);font-size:13px}
+.donebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.donebar .ok{color:var(--green);font-weight:700}
+.timeline{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.timeline li p{margin:6px 0 0}
+.timeline li b{font-size:13px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:var(--on-green);border-radius:14px;padding:14px 22px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:20;max-width:min(92vw,460px);text-align:center}
 .toast.gold{background:var(--gold);color:#2a1d00}
 .toast b{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,color .15s}.toast:not([hidden]){animation:pop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translate(-50%,30px) scale(.8);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.sleeprow{grid-template-columns:1fr 1fr}.dur{grid-column:1/-1;padding:0}}
+@media(max-width:760px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .sleeprow{grid-template-columns:1fr 1fr}.dur{grid-column:1/-1;padding:0}
+  .card{padding:16px;border-radius:14px}
+  .tabs.band{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));box-shadow:0 -4px 20px rgba(10,40,25,.08)}
+  .tabs button{flex-direction:column;gap:1px;font-size:11px;max-width:none;min-height:54px;border-bottom:0;border-radius:12px}
+  .tabs button[aria-selected=true]{background:var(--tint)}
+  .tabs svg{width:22px;height:22px}
+  .tabs .dot{position:absolute;top:4px;left:calc(50% + 6px)}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 
 <header class="band top">
@@ -235,10 +319,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 
 <nav class="tabs band" aria-label="画面">
   <div class="wrap" role="tablist">
-    <button type="button" role="tab" data-tab="home" aria-selected="true">ホーム<span class="dot" id="homeDot" hidden></span></button>
-    <button type="button" role="tab" data-tab="rec" aria-selected="false">記録</button>
-    <button type="button" role="tab" data-tab="learn" aria-selected="false">学び</button>
-    <button type="button" role="tab" data-tab="money" aria-selected="false">お金</button>
+    <button type="button" role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>ホーム<span class="dot" id="homeDot" hidden></span></button>
+    <button type="button" role="tab" data-tab="rec" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>記録</button>
+    <button type="button" role="tab" data-tab="one" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v8H8l-4 3V5z"/><path d="M18 9h3v10l-3-2h-7v-1"/></svg>1on1<span class="dot" id="oneDot" hidden></span></button>
+    <button type="button" role="tab" data-tab="learn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M12 5c2.5-1.5 5-1.5 8 0v15c-3-1.5-5.5-1.5-8 0"/></svg>学び</button>
   </div>
 </nav>
 
@@ -248,9 +332,16 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
     <div class="grid">
       <div class="col">
         <div class="card">
-          <div class="cardhd"><h2>今日やること</h2><span id="checkCount"></span></div>
+          <div class="todayhd">
+            <svg class="ring" width="58" height="58" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="ringArc" cx="24" cy="24" r="20" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 126" transform="rotate(-90 24 24)"/><text id="ringTx" x="24" y="28.5" text-anchor="middle"></text></svg>
+            <div><h2>今日やること</h2><span id="checkCount" class="saved"></span></div>
+          </div>
           <div id="allDone" class="alldone" hidden>全部できた。この日はマスが金色になる。</div>
           <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="card" id="homeOne" hidden>
+          <div class="cardhd"><h3>1on1</h3><button type="button" class="textbtn" id="homeOneAll">1on1 を開く</button></div>
+          <ul class="olist" id="homeOneList"></ul>
         </div>
         <div class="card" id="sleepCard">
           <div class="sleephd"><h3>睡眠</h3><span id="sleepWhich"></span></div>
@@ -270,7 +361,6 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
       <div class="col">
         <div class="card">
           <h3>成果</h3>
-          <p class="hint">成約と、自分で決めたことを続けること。</p>
           <div class="stats">
             <div class="stat"><b id="stN">0</b><span>いまの連続</span></div>
             <div class="stat"><b id="stTotal">0</b><span>送った日（合計）</span></div>
@@ -283,13 +373,13 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
           <div class="grass" id="grass"></div>
           <div class="legend"><span><i style="background:var(--gold)"></i>全部できた</span><span><i style="background:var(--green)"></i>振り返りを送った</span><span><i style="background:var(--soft)"></i>少しだけ</span><span><i style="background:var(--line)"></i>なし</span></div>
         </div>
-        <div class="card">
-          <h3>ご褒美は自分で決める</h3>
+        <details class="card fold" id="rewardCard">
+          <summary><span><span class="st">ご褒美</span><span class="sm" id="rewardSum"></span></span></summary>
           <p class="hint">連続の日数ごとに、自分へのご褒美を書いておく。最長記録で届くので、途切れても消えない。</p>
           <ul id="rewards" class="plain rewards"></ul>
-        </div>
-        <div class="card" id="syncCard">
-          <h3>スプシとつなぐ</h3>
+        </details>
+        <details class="card fold" id="syncCard">
+          <summary><span><span class="st">スプシとつなぐ</span><span class="sm" id="syncSum"></span></span></summary>
           <p class="hint" id="syncHint"></p>
           <details id="connBox">
             <summary>つなぎ先を入れる</summary>
@@ -303,9 +393,9 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
             <button type="button" id="syncNow" class="sub">今すぐ同期</button>
             <a class="link sheetlink" hidden target="_blank" rel="noopener">スプシを開く</a>
           </div>
-        </div>
-        <details class="card more">
-          <summary>これまでの日</summary>
+        </details>
+        <details class="card fold">
+          <summary><span class="st">これまでの日</span></summary>
           <ul class="hist" id="hist"></ul>
         </details>
       </div>
@@ -318,15 +408,11 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
       <div class="col">
         <div class="card">
           <h3>メモ（日中に一言）</h3>
-          <div class="chips" id="chips" role="radiogroup" aria-label="書く項目" style="margin-top:10px"></div>
+          <div class="chips" id="chips" role="radiogroup" aria-label="書く項目" style="margin:10px 0"></div>
           <textarea id="memo" rows="3" placeholder="殴り書きでいい。思いついたら一言。"></textarea>
-          <div class="row">
-            <button type="button" class="mic" data-target="memo" hidden aria-pressed="false">話す</button>
-            <span class="partial grow" data-partial="memo"></span>
-            <button type="button" id="add" class="primary">追加</button>
-          </div>
+          <div class="row"><span class="grow"></span><button type="button" id="add" class="primary">追加</button></div>
         </div>
-        <div id="lines"><p class="empty">読み込み中…</p></div>
+        <div class="card" id="lines"><p class="empty">読み込み中…</p></div>
       </div>
       <div class="col">
         <div class="card" id="resultCard">
@@ -337,39 +423,16 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
           <input type="text" id="rWhat" placeholder="例：レストランAで2回目の訪問ができた" autocomplete="off">
           <label class="lbl" for="rWhy">なぜ</label>
           <textarea id="rWhy" rows="2" placeholder="なぜうまくいった？（いかなかった？）"></textarea>
-          <div class="row">
-            <button type="button" class="mic" data-target="rWhy" hidden aria-pressed="false">話す</button>
-            <span class="partial grow" data-partial="rWhy"></span>
-            <button type="button" id="rAdd" class="primary">追加</button>
-          </div>
+          <div class="row"><span class="grow"></span><button type="button" id="rAdd" class="primary">追加</button></div>
           <ul class="items" id="rList"></ul>
-        </div>
-        <div class="card" id="heardCard">
-          <h3>今日聞いた人</h3>
-          <p class="hint">終業後に1人。今日なにをして、どうだったか。家にいない日は無理しない。</p>
-          <input type="text" id="hWho" placeholder="だれ" autocomplete="off">
-          <label class="lbl" for="hDid">今日なにをした</label>
-          <input type="text" id="hDid" autocomplete="off">
-          <label class="lbl" for="hHow">どうだった</label>
-          <input type="text" id="hHow" autocomplete="off">
-          <div class="row"><span class="grow"></span><button type="button" id="hAdd" class="primary">追加</button></div>
-          <ul class="items" id="hList"></ul>
         </div>
         <div class="card night" id="nightCard">
           <h2>夜の10分</h2>
           <p class="hint">横になる前に。メモを見返して、ここは自分の言葉で書く。眠い日は1行だけでいい。送れば1日。</p>
           <label for="kaizen">改善</label>
           <textarea id="kaizen" rows="4" placeholder="どうすれば、もっと良くなる？"></textarea>
-          <div class="fieldrow">
-            <button type="button" class="mic" data-target="kaizen" hidden aria-pressed="false">話す</button>
-            <span class="partial" data-partial="kaizen"></span>
-          </div>
           <label for="nextAct">次のアクション</label>
           <textarea id="nextAct" rows="4" placeholder="明日、何をする？"></textarea>
-          <div class="fieldrow">
-            <button type="button" class="mic" data-target="nextAct" hidden aria-pressed="false">話す</button>
-            <span class="partial" data-partial="nextAct"></span>
-          </div>
           <div class="sendrow">
             <button type="button" id="send" class="primary">スプシに送る</button>
             <button type="button" id="bedBtn2" class="sub">おやすみ</button>
@@ -379,6 +442,185 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
           <a class="link sheetlink" hidden target="_blank" rel="noopener">スプシを開く</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 1on1 -->
+  <section class="wrap" data-panel="one" hidden>
+    <!-- 一覧 -->
+    <div id="oneList">
+      <div class="grid">
+        <div class="col">
+          <div class="card hero" id="oneHero"></div>
+          <div class="card" id="oneAddCard">
+            <button type="button" id="oneAddBtn" class="primary wide">＋ 1on1 を入れる</button>
+            <div id="oneAddForm" hidden>
+              <h3>1on1 を入れる</h3>
+              <label class="lbl" for="nWho">相手</label>
+              <input type="text" id="nWho" list="whoList" autocomplete="off" placeholder="名前">
+              <span class="lbl">どんな人</span>
+              <div class="seg" id="nKind" role="radiogroup" aria-label="どんな人"></div>
+              <span class="lbl">話し方</span>
+              <div class="seg" id="nHow" role="radiogroup" aria-label="話し方"></div>
+              <div class="two" style="margin-top:14px">
+                <label>日にち<input type="date" id="nDate"></label>
+                <label>時間（決まっていれば）<input type="time" id="nTime"></label>
+              </div>
+              <p class="status err" id="nState"></p>
+              <div class="row"><button type="button" id="nCancel" class="textbtn">やめる</button><span class="grow"></span><button type="button" id="nGo" class="primary">入れる</button></div>
+            </div>
+          </div>
+          <div class="card goldcard" id="oneTodoCard" hidden>
+            <div class="cardhd"><h3>振り返りまだ</h3><span>話したあと、その人が言っていたことを残す</span></div>
+            <ul class="olist" id="oneTodo"></ul>
+          </div>
+          <div class="card">
+            <div class="cardhd"><h3>予定</h3><span id="oneUpN"></span></div>
+            <ul class="olist" id="oneUp"></ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <h3>相手ごと</h3>
+            <p class="hint">名前を押すと、その人が前に言っていたことを見返せる。</p>
+            <div class="people" id="onePeople"></div>
+          </div>
+          <details class="card fold" id="focusCard">
+            <summary><span><span class="st">伸ばしたい力と意識すること</span><span class="sm" id="focusSum"></span></span></summary>
+            <p class="hint">受け身をやめて、聞く・話す・相談に乗る・短く説明する力をつけるための1on1。数は決めない。力ごとに「話すとき意識すること」を自分で決めておくと、準備で選んだときに出てくる。</p>
+            <ul class="fitems" id="focusList"></ul>
+            <div class="row"><input type="text" id="fNew" class="grow" placeholder="ほかに伸ばしたい力" autocomplete="off"><button type="button" id="fAdd" class="sub">足す</button></div>
+            <label class="lbl" for="digs">深掘りのひとこと（1行に1つ。話すときの画面に出る）</label>
+            <textarea id="digs" rows="5"></textarea>
+          </details>
+          <details class="card fold" id="oneDoneCard">
+            <summary><span><span class="st">終わった1on1</span><span class="sm" id="oneDoneN"></span></span></summary>
+            <ul class="olist" id="oneDone"></ul>
+          </details>
+        </div>
+      </div>
+      <datalist id="whoList"></datalist>
+    </div>
+
+    <!-- 1件 -->
+    <div id="oneDetail" hidden>
+      <button type="button" class="back" id="odBack">‹ 1on1 の一覧</button>
+      <div class="card odhead">
+        <div class="odname"><h2 id="odWho"></h2><span class="okind" id="odKind"></span></div>
+        <p class="odmeta" id="odMeta"></p>
+        <details class="odedit">
+          <summary>相手・日時を変える</summary>
+          <label class="lbl" for="eWho">相手</label>
+          <input type="text" id="eWho" list="whoList" autocomplete="off">
+          <span class="lbl">どんな人</span>
+          <div class="seg" id="eKind" role="radiogroup" aria-label="どんな人"></div>
+          <span class="lbl">話し方</span>
+          <div class="seg" id="eHow" role="radiogroup" aria-label="話し方"></div>
+          <div class="two" style="margin-top:14px">
+            <label>日にち<input type="date" id="eDate"></label>
+            <label>時間<input type="time" id="eTime"></label>
+          </div>
+          <div class="row"><span class="grow"></span><button type="button" id="eDel" class="danger">この1on1を消す</button></div>
+        </details>
+        <div class="steps" id="odStep" role="tablist" aria-label="段階"></div>
+      </div>
+
+      <div class="stage grid" id="stPrep">
+        <div class="col">
+          <div class="card prev" id="prevBox" hidden></div>
+          <div class="card">
+            <h3>この回の目的</h3>
+            <p class="hint">伸ばしたい力を選ぶ（いくつでも）。意識することは、ここでも直せる。</p>
+            <div class="chips" id="pFocus" aria-label="この回の目的"></div>
+            <ul class="minds" id="pMinds"></ul>
+            <label class="lbl" for="pMind">この回で特に意識すること</label>
+            <textarea id="pMind" rows="2" placeholder="例：最初の3分は自分から話題を出す"></textarea>
+          </div>
+          <div class="card">
+            <h3>自分の話は短く</h3>
+            <p class="hint">近況・自分のこと・伝えたいことを、結論から。声に出して30秒で言えるか試す。</p>
+            <textarea id="pIntro" rows="4" placeholder="例：今はガーナで飲食店の商品開発。いちばん面白いのは…"></textarea>
+            <div class="row"><button type="button" id="introBtn" class="sub">30秒で話す</button><span class="timer" id="introT" hidden>30</span><span class="saved grow" id="introN"></span></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <h3>聞きたいこと</h3>
+            <p class="hint">この人から何を知りたい？ 深いところまで聞きたいことも書いておく。</p>
+            <textarea id="pWant" rows="3" placeholder="例：就活で迷ったとき、何を決め手にしたのか"></textarea>
+            <span class="lbl">質問</span>
+            <ul class="qs" id="pQs"></ul>
+            <div class="row"><input type="text" id="pQIn" class="grow" placeholder="質問を足す" autocomplete="off"><button type="button" id="pQAdd" class="primary">追加</button></div>
+          </div>
+          <button type="button" class="primary wide" id="goTalk">話すときの画面へ</button>
+        </div>
+      </div>
+
+      <div class="stage grid" id="stTalk" hidden>
+        <div class="col">
+          <div class="card talktop">
+            <h3>意識すること</h3>
+            <ul class="bigl" id="tMinds"></ul>
+          </div>
+          <div class="card">
+            <div class="cardhd"><h3>質問</h3><span>聞けたら押す</span></div>
+            <ul class="tq" id="tQs"></ul>
+            <div id="tWantBox"><span class="lbl">聞きたいこと</span><p id="tWant" class="tx" style="margin:0"></p></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card" id="tIntroBox"><h3>自分の話（30秒）</h3><p id="tIntro" class="tx" style="margin:8px 0 0"></p></div>
+          <div class="card"><h3>深掘りのひとこと</h3><p class="hint">答えが返ってきたら、もう一歩。</p><div class="digs" id="tDigs"></div></div>
+          <div class="card">
+            <label class="lbl" for="tSaid" style="margin-top:0">その人が言っていたこと（メモ）</label>
+            <textarea id="tSaid" rows="5" placeholder="単語だけでいい"></textarea>
+          </div>
+          <button type="button" class="primary wide" id="goAfter">終わった → 振り返る</button>
+        </div>
+      </div>
+
+      <div class="stage grid" id="stAfter" hidden>
+        <div class="col">
+          <div class="card">
+            <label class="lbl" for="aSaid" style="margin-top:0">その人が言っていたこと</label>
+            <textarea id="aSaid" rows="7" placeholder="印象に残ったこと、考え方、おすすめされたこと…"></textarea>
+          </div>
+          <div class="card">
+            <h3>質問は聞けた？</h3>
+            <ul class="aq" id="aQs"></ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <h3>意識したことはできた？</h3>
+            <ul class="aq" id="aEval"></ul>
+          </div>
+          <div class="card">
+            <label class="lbl" for="aGood" style="margin-top:0">うまくいったこと</label>
+            <textarea id="aGood" rows="2"></textarea>
+            <label class="lbl" for="aBetter">次はこうする</label>
+            <textarea id="aBetter" rows="2"></textarea>
+            <label class="lbl" for="aNext">次この人と話したいこと</label>
+            <textarea id="aNext" rows="2" placeholder="次の準備のとき、ここが出てくる"></textarea>
+            <div class="donebar">
+              <button type="button" id="aDone" class="primary">振り返りを終える</button>
+              <span id="aDoneMsg" class="ok" hidden></span>
+              <button type="button" id="aReopen" class="textbtn" hidden>まだ書く</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 人ごと -->
+    <div id="onePerson" hidden>
+      <button type="button" class="back" id="psBack">‹ 1on1 の一覧</button>
+      <div class="card odhead">
+        <h2 id="psWho"></h2>
+        <p class="odmeta" id="psMeta"></p>
+        <div class="row"><button type="button" id="psAdd" class="sub">この人と 1on1 を入れる</button></div>
+      </div>
+      <ul class="timeline" id="psList"></ul>
     </div>
   </section>
 
@@ -396,20 +638,6 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
           <p class="hint" style="margin-top:12px">店まわり英語帳と TOEIC の単語帳。触れた数を足していく。</p>
           <a class="link" href="https://kokitakakage.github.io/misemawari-eigo/">店まわり英語帳を開く</a>
         </div>
-        <div class="card" id="oneCard">
-          <h3>1on1</h3>
-          <label class="check2"><input type="checkbox" id="oneOn">今日は1on1がある</label>
-          <div id="oneBody" hidden>
-            <label class="lbl" for="oneWho">相手</label>
-            <input type="text" id="oneWho" autocomplete="off">
-            <span class="lbl">始まる前に：聞きたいこと3つ</span>
-            <input type="text" id="oneQ1" placeholder="質問1" autocomplete="off">
-            <input type="text" id="oneQ2" placeholder="質問2" autocomplete="off" style="margin-top:6px">
-            <input type="text" id="oneQ3" placeholder="質問3" autocomplete="off" style="margin-top:6px">
-            <label class="lbl" for="oneAfter">終わったら：聞けたこと・聞けなかったこと</label>
-            <textarea id="oneAfter" rows="3"></textarea>
-          </div>
-        </div>
       </div>
       <div class="col">
         <div class="card" id="readCard">
@@ -422,64 +650,12 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
           <input type="text" id="rCh" placeholder="例：第3章" autocomplete="off">
           <label class="check2"><input type="checkbox" id="rDone">今日1章読んだ</label>
           <span class="lbl">1分で要約する</span>
-          <p class="hint">読んだ内容を、人に話すつもりで1分で。結論から。</p>
+          <p class="hint">読んだ内容を、人に話すつもりで1分で。結論から。話して入れるときは、スマホのキーボードのマイクを使ってね。</p>
           <div class="row" style="margin-top:0">
             <button type="button" id="oneMin" class="sub">1分で話す</button>
             <span class="timer" id="timer" hidden>60</span>
-            <span class="partial grow" data-partial="summary"></span>
           </div>
-          <textarea id="summary" rows="5" placeholder="話した内容が、ここに文字で入る（打ってもいい）" style="margin-top:8px"></textarea>
-          <p class="saved" id="micNote"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- お金 -->
-  <section class="wrap" data-panel="money" hidden>
-    <div class="grid">
-      <div class="col">
-        <div class="card">
-          <div class="seg" id="mType" role="radiogroup" aria-label="収入か支出か"></div>
-          <div class="amt">
-            <input type="text" id="mAmt" inputmode="decimal" placeholder="金額" aria-label="金額" autocomplete="off">
-            <div class="seg" id="mCur" role="radiogroup" aria-label="通貨"></div>
-          </div>
-          <span class="lbl">分類</span>
-          <div class="chips" id="mCat" role="radiogroup" aria-label="分類"></div>
-          <div id="mOutOnly">
-            <span class="lbl">払い方</span>
-            <div class="seg" id="mPay" role="radiogroup" aria-label="払い方"></div>
-            <span class="lbl">経費になる？</span>
-            <div class="seg" id="mKeihi" role="radiogroup" aria-label="経費になるか"></div>
-          </div>
-          <label class="lbl" for="mText">内容</label>
-          <input type="text" id="mText" placeholder="例：Uber でラパスまで" autocomplete="off">
-          <div class="row">
-            <span class="grow saved" id="mState"></span>
-            <button type="button" id="mAdd" class="primary">追加</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>この日のお金</h3>
-          <ul id="mList" class="mlist" style="margin-top:8px"></ul>
-          <div class="sendrow">
-            <button type="button" id="mSend" class="sub">お金だけスプシに送る</button>
-            <span id="mPending" class="saved"></span>
-          </div>
-          <p id="mSendStatus" class="status"></p>
-          <p class="hint">夜の「スプシに送る」でも、いっしょに送られます。</p>
-        </div>
-      </div>
-      <div class="col">
-        <div class="card">
-          <h3 id="monthTitle">今月の合計</h3>
-          <div id="monthSum"></div>
-        </div>
-        <div class="card">
-          <h3>経費か確かめるもの</h3>
-          <p class="hint">「わからない」にしたもの。確かめたら、ここで決める。</p>
-          <ul id="unknownList" class="plain unk"></ul>
+          <textarea id="summary" rows="5" placeholder="話した内容をここに" style="margin-top:8px"></textarea>
         </div>
       </div>
     </div>
@@ -491,16 +667,26 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--green);min-heigh
 {
 /* 電波が無くても使える版：記録はこの端末（localStorage）に保存し、
    電波があるときに「受付係」（スプシの Apps Script）へまとめて送る */
-const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠", T_MONEY = "家計簿";
-const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1";
+const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠";
+const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1", LS_ONES = "furikaeri.ones.v1";
 const KINDS = [{k:"did",l:"やったこと"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
 const RKINDS = [["good","うまくいった"],["bad","うまくいかなかった"],["deal","成約した"]];
 const SLOTS = [["morning","朝"],["move","移動中"],["night","寝る前"]];
-const CATS = {out:["食費","交通費","その他"], in:["仕送り","その他"]};
-const PAY = [["cash","現金"],["card","カード"]];
-const KEIHI = [["no","ならない"],["yes","なる"],["unknown","わからない"]];
 const MILESTONES = [3,7,14,30,60,100];
 const WORD_MIN = 10, WORD_GOAL = 50, READ_EVERY = 3;
+/* 1on1。1件ずつ「o-…」の id で保存する（日ごとの記録とは別）。数の目標は置かない */
+const OKINDS = [["tabippo","TABIPPO"],["japan","日本の人"],["work","社内"],["other","その他"]];
+const OHOWS = [["call","電話・オンライン"],["face","対面"]];
+const FOCUS0 = [
+  ["f1","受け身にならない","例：最初の話題は自分から出す／沈黙は自分から破る"],
+  ["f2","質問力","例：はい・いいえで終わらない聞き方をする"],
+  ["f3","対話力","例：相手の言葉をくり返してから返す"],
+  ["f4","雑談力","例：最近あったことを1つ持っていく"],
+  ["f5","相談に乗る力","例：すぐ答えを言わず、最後まで聞く"],
+  ["f6","深いところを聞き出す","例：「なぜ」「具体的には」を2回重ねる"],
+  ["f7","簡潔に説明する","例：結論から、30秒で"]];
+const DIGS0 = ["具体的には？","それはなぜ？","そのとき、どう思いました？","たとえば？","いちばん〇〇だったのは？","そこから何が変わりました？"];
+const EVAL = [["y","できた"],["m","少し"],["n","まだ"]];
 /* 金フレ 1周。本の順に通し番号 1〜708 をふる（単語 501〜1000 → 多義語 1〜88 → 定型表現 1〜120）。
    1日の予定数はスプシ「金フレ 1周 PDCA」の毎日タブと同じ。範囲はその日までに進んだ数（d.kin）から決まる */
 const KIN_PARTS = [["単語", 501, 1000], ["多義語", 1, 88], ["定型表現", 1, 120]];
@@ -549,14 +735,15 @@ const WD = ["日","月","火","水","木","金","土"];
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
 
-const dict = null;
-let days = {}, settings = {rewards:{}, got:{}};
-let loaded = false, kind = "did", rKind = "good";
+let days = {}, settings = {rewards:{}, got:{}}, ones = {};
+let loaded = false, kind = "did", rKind = "good", tab = "home";
 let cur = dayKey(new Date());
-let micTarget = null;
 let conf = {url: "", key: "", sheetUrl: ""}, dirty = {};
 let flushing = false, flushTimer = null, syncErr = null, lastSync = 0;
-const mf = {type:"out", cur:"GHS", cat:"食費", pay:"cash", keihi:"no"};
+/* 1on1 の画面：一覧 / 1件 / 人ごと */
+let ov = {mode: "list", id: null, who: null, step: "prep"};
+let addOpen = false;
+const af = {kind: "tabippo", how: "call"};
 
 /* ---------- 日付 ---------- */
 function dayKey(d) {
@@ -576,17 +763,27 @@ function label(key) {
   const [y, m, d] = key.split("-").map(Number);
   return m + "月" + d + "日（" + WD[new Date(y, m - 1, d).getDay()] + "）";
 }
+function shortDate(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return m + "/" + d + "（" + WD[new Date(y, m - 1, d).getDay()] + "）";
+}
+function relDay(key) {
+  const n = diffDays(dayKey(new Date()), key);
+  if (n === 0) return "今日";
+  if (n === 1) return "あした";
+  if (n === 2) return "あさって";
+  if (n === -1) return "きのう";
+  return n > 0 ? n + "日後" : (-n) + "日前";
+}
 function hhmm(ms) { const t = new Date(ms); return pad(t.getHours()) + ":" + pad(t.getMinutes()); }
 function docId(key) { return "d" + key.replace(/-/g, ""); }
 function getDay(key) { return days[key] || {date: key}; }
 function notice(msg) { const n = $("#notice"); n.textContent = msg; n.hidden = !msg; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function uid36() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function fmt(n, c) {
-  return c === "JPY" ? "¥" + Math.round(n).toLocaleString("ja-JP")
-    : "GH₵" + n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-}
+function optLabel(list, v) { return (list.find((x) => x[0] === v) || ["", ""])[1]; }
 function firstDay() { const ks = Object.keys(days).sort(); return ks.length ? ks[0] : dayKey(new Date()); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
 
 /* ---------- 保存 ---------- */
 function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
@@ -594,18 +791,17 @@ function lsSet(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; }
   catch (e) { notice("この端末に保存できませんでした（空きが足りない、またはプライベートモード）。"); return false; }
 }
-function persist() { lsSet(LS_DAYS, days); lsSet(LS_DIRTY, dirty); }
+function persist() { lsSet(LS_DAYS, days); lsSet(LS_ONES, ones); lsSet(LS_DIRTY, dirty); }
 function norm(d) {
-  d.memos = d.memos || []; d.money = d.money || []; d.results = d.results || []; d.heard = d.heard || [];
-  d.words = d.words || {}; d.read = d.read || {}; d.one = d.one || {};
+  d.memos = d.memos || []; d.results = d.results || [];
+  d.words = d.words || {}; d.read = d.read || {};
   /* claude.ai 版で送ってあった日は「送った」扱いにする */
   if (d.sentAt && d.sheetDone == null) { d.sheetDone = d.sentAt; d.sheetWant = d.sheetWant || d.sentAt; }
   if (d.sleepSentAt && d.sleepDone == null) { d.sleepDone = d.sleepSentAt; d.sleepWant = d.sleepWant || d.sleepSentAt; }
-  d.money.forEach((m) => { if (m.sent == null && m.row) m.sent = true; });
   return d;
 }
 function save(key, mutate) {
-  const d = norm(JSON.parse(JSON.stringify(getDay(key))));
+  const d = norm(clone(getDay(key)));
   d.date = key;
   mutate(d);
   d.at = Date.now();
@@ -619,7 +815,7 @@ function save(key, mutate) {
 /* 書いた内容が変わったとき（送ったあとの変更を知らせる） */
 function edit(key, mutate) { save(key, (d) => { mutate(d); d.editedAt = Date.now(); }); }
 function saveSettings(mutate) {
-  const s = JSON.parse(JSON.stringify(settings));
+  const s = clone(settings);
   s.rewards = s.rewards || {}; s.got = s.got || {};
   mutate(s);
   s.at = Date.now();
@@ -627,15 +823,72 @@ function saveSettings(mutate) {
   lsSet(LS_SET, settings);
   dirty.settings = true;
   persist();
-  renderHome();
+  render();
   scheduleFlush();
+}
+
+/* ---------- 1on1 のデータ ---------- */
+function oneNorm(o) { o.qs = o.qs || []; o.focus = o.focus || []; o.eval = o.eval || {}; return o; }
+function oneList() { return Object.keys(ones).map((k) => ones[k]).filter((o) => o && !o.deleted && o.date); }
+function oneSort(a, b) { return (a.date + (a.time || "99:99")).localeCompare(b.date + (b.time || "99:99")) || (a.createdAt || 0) - (b.createdAt || 0); }
+function oneGroups() {
+  const today = dayKey(new Date()), all = oneList();
+  return {
+    up: all.filter((o) => !o.done && o.date >= today).sort(oneSort),
+    todo: all.filter((o) => !o.done && o.date < today).sort(oneSort).reverse(),
+    done: all.filter((o) => o.done).sort(oneSort).reverse()
+  };
+}
+function saveOne(id, mutate) {
+  const o = oneNorm(clone(ones[id] || {id}));
+  mutate(o);
+  o.at = Date.now();
+  ones[id] = o;
+  dirty[id] = true;
+  persist();
+  render();
+  scheduleFlush();
+}
+function focusList() { return Array.isArray(settings.focus) ? settings.focus : FOCUS0.map(([id, name]) => ({id, name, mind: ""})); }
+function focusHint(id) { const f = FOCUS0.find((x) => x[0] === id); return f ? f[2] : "例：この力のために、話すとき気をつけること"; }
+function setFocus(id, patch) { saveSettings((x) => { x.focus = clone(focusList()).map((z) => z.id === id ? Object.assign(z, patch) : z); }); }
+function digList() { return (typeof settings.digs === "string" ? settings.digs : DIGS0.join("\n")).split("\n").map((s) => s.trim()).filter(Boolean); }
+/* 同じ人との、ひとつ前の 1on1 */
+function prevWith(o) {
+  return oneList().filter((x) => x.id !== o.id && x.who === o.who && oneSort(x, o) < 0).sort(oneSort).pop() || null;
+}
+function people() {
+  const m = {};
+  oneList().forEach((o) => {
+    const p = m[o.who] || (m[o.who] = {who: o.who, n: 0, last: "", kind: o.kind, how: o.how});
+    p.n++;
+    if (o.date >= p.last) { p.last = o.date; p.kind = o.kind; p.how = o.how; }
+  });
+  return Object.keys(m).map((k) => m[k]).sort((a, b) => b.last.localeCompare(a.last));
+}
+/* 前の版（学びタブの「今日は1on1がある」）で書いた分を、1on1 の記録に移す */
+function migrateOld() {
+  let n = 0;
+  Object.keys(days).forEach((k) => {
+    const d = days[k], o = d.one;
+    if (!o || !o.on || o.moved) return;
+    const qs = [o.q1, o.q2, o.q3].map((q) => (q || "").trim()).filter(Boolean);
+    if (!(o.who || "").trim() && !qs.length && !(o.after || "").trim()) return;
+    const id = "o-" + uid36(), now = Date.now();
+    ones[id] = {id, who: (o.who || "").trim() || "（名前なし）", kind: "other", how: "face", date: k, time: "", focus: [], eval: {},
+      qs: qs.map((t) => ({id: uid36(), t, asked: null})), said: (o.after || "").trim(), createdAt: now, at: now};
+    dirty[id] = true;
+    d.one = Object.assign({}, o, {moved: true}); d.at = now; dirty[docId(k)] = true;
+    n++;
+  });
+  if (n) persist();
 }
 
 /* ---------- 習慣の判定 ---------- */
 function wordsTotal(d) { const w = d.words || {}; return (w.morning || 0) + (w.move || 0) + (w.night || 0); }
 function hasWhy(d) { return (d.results || []).some((r) => (r.why || "").trim()); }
 function hasRefl(d) {
-  return (d.memos || []).length || (d.results || []).length || (d.heard || []).length || (d.kaizen || "").trim() || (d.next || "").trim();
+  return (d.memos || []).length || (d.results || []).length || (d.kaizen || "").trim() || (d.next || "").trim();
 }
 function doneOn(id, k) {
   const d = getDay(k);
@@ -685,12 +938,14 @@ function habits(k) {
   const ghn = Object.keys(ghRead()).length;
   rItem.sub += "　" + GH_BOOK + " " + ghn + " / " + GH_N + " 章";
   list.push(Object.assign({id: "read", lab: "読書（3日に1回）", go: ["learn", "readCard"]}, rItem));
-  const hd = (d.heard || []).length;
-  list.push({id: "heard", lab: "インターン生に1人聞く", sub: "できる日だけ", go: ["rec", "heardCard"], state: hd ? "done" : "soft", tag: hd ? "できた" : "できる日に"});
-  if (d.one && d.one.on) {
-    const qn = [d.one.q1, d.one.q2, d.one.q3].filter((q) => (q || "").trim()).length;
-    list.push({id: "one", lab: "1on1の質問を3つ", sub: (d.one.who ? d.one.who + "さんと　" : "") + qn + " / 3", go: ["learn", "oneCard"], state: qn >= 3 ? "done" : "todo", tag: qn >= 3 ? "できた" : "まだ"});
-  }
+  /* 1on1 は気軽に：数には入れず、その日にあるものだけ出す */
+  const today = dayKey(new Date());
+  oneList().filter((o) => o.date === k && !o.done).sort(oneSort).forEach((o) => {
+    const past = o.date < today;
+    list.push({id: "one", lab: o.who + "さんと 1on1", act: () => openOne(o.id),
+      sub: past ? "言っていたことを残しておこう" : (o.time ? o.time + "・" : "") + "質問 " + o.qs.length + "つ",
+      state: "soft", tag: past ? "振り返る" : (o.qs.length ? "準備OK" : "準備する"), tagCls: past ? "gold" : o.qs.length ? "fine" : "wait"});
+  });
   const rank = {warn: 0, todo: 1, soft: 2, ok: 3, done: 4};
   return list.sort((a, b) => rank[a.state] - rank[b.state]);
 }
@@ -730,19 +985,23 @@ function render() {
   renderSleep(d);
   renderLines(d);
   renderResults(d);
-  renderHeard(d);
   renderNight(d);
+  renderOnes();
   renderLearn(d);
-  renderMoney(d);
   renderSync();
 }
 function setTab(t, target) {
-  document.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  tab = t;
+  document.querySelectorAll("[role=tab][data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== t; });
   if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView({block: "start"}); }
   else window.scrollTo({top: 0});
 }
-document.querySelectorAll("[role=tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+document.querySelectorAll("[role=tab][data-tab]").forEach((b) => b.addEventListener("click", () => {
+  /* 1on1 のタブをもう一度押したら一覧に戻る */
+  if (b.dataset.tab === "one" && tab === "one" && ov.mode !== "list") { ov = {mode: "list"}; render(); }
+  setTab(b.dataset.tab);
+}));
 function seg(box, opts, value, onPick) {
   box.textContent = "";
   opts.forEach(([v, l]) => {
@@ -754,13 +1013,15 @@ function seg(box, opts, value, onPick) {
     box.append(b);
   });
 }
-function armDelete(btn, onConfirm) {
+function armDelete(btn, onConfirm, idle, armed) {
+  idle = idle || "×"; armed = armed || "消す";
   btn.addEventListener("click", () => {
     if (!btn.classList.contains("armed")) {
-      btn.classList.add("armed"); btn.textContent = "消す";
-      setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "×"; }, 3000);
+      btn.classList.add("armed"); btn.textContent = armed;
+      setTimeout(() => { btn.classList.remove("armed"); btn.textContent = idle; }, 3000);
       return;
     }
+    btn.classList.remove("armed"); btn.textContent = idle;
     onConfirm();
   });
 }
@@ -782,9 +1043,25 @@ function bindText(id, apply) {
     timers[id] = setTimeout(() => edit(key, (d) => apply(d, v)), 700);
   });
 }
+/* 打っている間は待って、止まったら保存（作り直す画面でも、打っている欄は消さない） */
+function debounced(key, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, 700); }
 $("#prev").addEventListener("click", () => { cur = shift(cur, -1); render(); });
 $("#next").addEventListener("click", () => { const t = dayKey(new Date()); if (cur < t) { cur = shift(cur, 1); render(); } });
 $("#today").addEventListener("click", () => { cur = dayKey(new Date()); render(); });
+function timerFor(btn, out, secs, idle, done) {
+  let t = null;
+  const stop = () => { clearInterval(t); t = null; out.hidden = true; btn.textContent = idle; };
+  btn.addEventListener("click", () => {
+    if (t) { stop(); return; }
+    const end = Date.now() + secs * 1000;
+    out.hidden = false; out.textContent = String(secs); btn.textContent = "止める";
+    t = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      out.textContent = String(s);
+      if (s <= 0) { stop(); toast(done[0], done[1]); }
+    }, 250);
+  });
+}
 
 /* ---------- ホーム ---------- */
 function renderHome() {
@@ -799,19 +1076,30 @@ function renderHome() {
     box.setAttribute("aria-hidden", "true");
     const lab = el("span", "lab", h.lab);
     lab.append(el("span", "sub2", h.sub));
-    const tagCls = h.state === "warn" ? "miss" : (h.state === "done" || h.state === "ok") ? "fine" : "wait";
+    const tagCls = h.tagCls || (h.state === "warn" ? "miss" : (h.state === "done" || h.state === "ok") ? "fine" : "wait");
     b.append(box, lab, el("span", "tag " + tagCls, h.tag));
-    b.addEventListener("click", () => setTab(h.go[0], h.go[1]));
+    b.addEventListener("click", () => { if (h.act) h.act(); else setTab(h.go[0], h.go[1]); });
     li.append(b);
     ul.append(li);
   });
   const core = list.filter((h) => h.state !== "soft");
   const doneN = core.filter((h) => h.state === "done" || h.state === "ok").length;
-  $("#checkCount").textContent = doneN + " / " + core.length;
+  $("#checkCount").textContent = label(cur) + "　" + doneN + " / " + core.length + " できた";
+  $("#ringTx").textContent = doneN + "/" + core.length;
+  $("#ringArc").setAttribute("stroke-dasharray", (core.length ? doneN / core.length * 125.7 : 0).toFixed(1) + " 126");
+  $("#ringArc").setAttribute("stroke", allDone(cur) ? "var(--gold)" : "var(--green)");
   $("#allDone").hidden = !allDone(cur);
   const warnN = list.filter((h) => h.state === "warn").length;
   $("#homeDot").hidden = !warnN;
   $("#homeDot").textContent = warnN;
+
+  /* 1on1：1週間以内の予定と、振り返りまだのもの */
+  const g = oneGroups(), today = dayKey(new Date());
+  const hs = g.todo.slice(0, 3).concat(g.up.filter((o) => diffDays(today, o.date) <= 7).slice(0, 3));
+  const hl = $("#homeOneList");
+  hl.textContent = "";
+  hs.forEach((o) => hl.append(oneRow(o)));
+  $("#homeOne").hidden = !hs.length;
 
   const s = streakInfo();
   $("#stN").textContent = s.n;
@@ -821,15 +1109,14 @@ function renderHome() {
   Object.keys(days).forEach((k) => { if (k.startsWith(month)) deals += (days[k].results || []).filter((r) => r.kind === "deal").length; });
   $("#stDeal").textContent = deals;
   $("#stDealLbl").textContent = Number(month.slice(5)) + "月の成約";
-  const today = dayKey(new Date());
   const [ty, tm, td] = today.split("-").map(Number);
   const endY = tm <= 3 ? ty : ty + 1;
   const left = diffDays(today, endY + "-03-31");
   $("#countdown").textContent = left >= 0 ? "3月31日まで、あと " + left + "日。毎日送ると、そこで " + (s.n + left + (s.doneToday ? 0 : 1)) + "日連続になる。" : "";
 
-  const g = $("#grass");
-  g.textContent = "";
-  ["月","火","水","木","金","土","日"].forEach((w) => g.append(el("div", "wd", w)));
+  const gr = $("#grass");
+  gr.textContent = "";
+  ["月","火","水","木","金","土","日"].forEach((w) => gr.append(el("div", "wd", w)));
   const dow = (new Date(ty, tm - 1, td).getDay() + 6) % 7;
   const start = shift(today, -dow - 28);
   for (let i = 0; i < 35; i++) {
@@ -839,14 +1126,16 @@ function renderHome() {
     if (k > today) cls += "fut";
     else if (allDone(k)) cls += "s3";
     else if (d && d.sentAt) cls += "s2";
-    else if (d && (hasRefl(d) || wordsTotal(d) || (d.money || []).length)) cls += "s1";
+    else if (d && (hasRefl(d) || wordsTotal(d))) cls += "s1";
     else cls += "s0";
     if (k === today) cls += " today";
     const c = el("div", cls, k > today ? "" : String(Number(k.slice(8))));
     c.title = label(k);
-    g.append(c);
+    gr.append(c);
   }
 
+  const nextM = MILESTONES.find((m) => m > s.n);
+  $("#rewardSum").textContent = nextM ? "次は " + nextM + "日：" + ((settings.rewards || {})[nextM] || "まだ決めていない") : "全部届いた";
   const rw = $("#rewards");
   if (!rw.contains(document.activeElement)) {
     rw.textContent = "";
@@ -861,7 +1150,7 @@ function renderHome() {
       inp.setAttribute("aria-label", m + "日続いたときのご褒美");
       inp.addEventListener("change", () => saveSettings((x) => { x.rewards[m] = inp.value.trim(); }));
       li.append(inp);
-      const st = el("div", "st");
+      const st = el("div", "st2");
       if (open) {
         st.append(el("span", "", "届いた！"));
         const lb = el("label");
@@ -891,6 +1180,7 @@ function renderHome() {
     hist.append(li);
   });
 }
+$("#homeOneAll").addEventListener("click", () => { ov = {mode: "list"}; render(); setTab("one"); });
 
 /* ---------- スプシ共通（受付係とのやりとり） ---------- */
 function cell(s) { return s ? "'" + s : ""; }
@@ -920,10 +1210,9 @@ async function gas(body) {
 }
 function sheetPending(d) { return (d.sheetWant || 0) > (d.sheetDone || 0); }
 function sleepPending(d) { return (d.sleepWant || 0) > (d.sleepDone || 0); }
-function moneyWanted(d) { return moneyPending(d) > 0 && (sheetPending(d) || (d.moneyWant || 0) > (d.moneyDone || 0)); }
 function pendingCount() {
   let n = Object.keys(dirty).length;
-  Object.keys(days).forEach((k) => { const d = days[k]; if (!dirty[docId(k)] && (sheetPending(d) || sleepPending(d) || moneyWanted(d))) n++; });
+  Object.keys(days).forEach((k) => { const d = days[k]; if (!dirty[docId(k)] && (sheetPending(d) || sleepPending(d))) n++; });
   return n;
 }
 function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms == null ? 1500 : ms); renderSync(); }
@@ -933,29 +1222,28 @@ async function flush() {
   const ops = [], applies = [];
   Object.keys(days).sort().forEach((k) => {
     const d = days[k], id = docId(k);
-    const next = norm(JSON.parse(JSON.stringify(d)));
+    const next = norm(clone(d));
     let touched = false;
     if (sheetPending(d)) {
       ops.push({op: "row", tab: T_REFL, key: k, row: reflRow(k, d)});
-      if (hasHabit(d)) ops.push({op: "row", tab: T_HABIT, key: k, row: habitRow(k, d)});
+      if (hasHabit(k, d)) ops.push({op: "row", tab: T_HABIT, key: k, row: habitRow(k, d)});
       next.sheetDone = d.sheetWant; touched = true;
     }
     if (sleepPending(d)) {
       ops.push({op: "row", tab: T_SLEEP, key: k, row: sleepRow(k, d)});
       next.sleepDone = d.sleepWant; touched = true;
     }
-    if (moneyWanted(d)) {
-      (d.money || []).forEach((m) => { if (!m.sent || m.dirty) ops.push({op: "row", tab: T_MONEY, key: m.id, idCol: 10, row: moneyRow(k, m).concat(["'" + m.id])}); });
-      (d.moneyDel || []).forEach((x) => { if (x.id) ops.push({op: "del", tab: T_MONEY, key: x.id, idCol: 10, row: ["'" + k, "'" + (x.time || ""), "削除", "", "'（アプリで消した）", "", "", "", "", "'" + x.id]}); });
-      next.money.forEach((m) => { m.sent = true; m.dirty = false; });
-      next.moneyDel = [];
-      touched = true;
-    }
-    if ((d.moneyWant || 0) > (d.moneyDone || 0)) { next.moneyDone = d.moneyWant; touched = true; }
     if (touched || dirty[id]) {
       ops.push({op: "save", id, at: d.at || 0, data: next});
       applies.push({k, snap: d.at, next});
     }
+  });
+  Object.keys(dirty).forEach((id) => {
+    if (!/^o-/.test(id)) return;
+    const o = ones[id];
+    if (!o) { delete dirty[id]; return; }
+    ops.push({op: "save", id, at: o.at || 0, data: o});
+    applies.push({one: id, snap: o.at});
   });
   if (dirty.settings) { ops.push({op: "save", id: "settings", at: settings.at || 0, data: settings}); applies.push({settings: true, snap: settings.at}); }
   if (!ops.length) { renderSync(); return; }
@@ -964,14 +1252,12 @@ async function flush() {
     await gas({ops});
     applies.forEach((a) => {
       if (a.settings) { if (settings.at === a.snap) delete dirty.settings; return; }
+      if (a.one) { if (ones[a.one] && ones[a.one].at === a.snap) delete dirty[a.one]; return; }
       const now = days[a.k];
       if (!now) return;
       if (now.at === a.snap) { days[a.k] = a.next; delete dirty[docId(a.k)]; return; }
       /* 送っている間に書き足した日は、送れた印だけ付けて、あとでもう一度送る */
-      ["sheetDone", "sleepDone", "moneyDone"].forEach((f) => { if (a.next[f]) now[f] = Math.max(now[f] || 0, a.next[f]); });
-      const sentIds = {};
-      a.next.money.forEach((m) => { sentIds[m.id] = m; });
-      (now.money || []).forEach((m) => { const s = sentIds[m.id]; if (s) { m.sent = true; if (m.keihi === s.keihi) m.dirty = false; } });
+      ["sheetDone", "sleepDone"].forEach((f) => { if (a.next[f]) now[f] = Math.max(now[f] || 0, a.next[f]); });
     });
     syncErr = null; lastSync = Date.now();
     persist();
@@ -999,13 +1285,19 @@ async function pull() {
         }
         return;
       }
+      if (/^o-/.test(x.id)) {
+        if (dirty[x.id] || !x.data || typeof x.data !== "object") return;
+        const l = ones[x.id];
+        if (!l || (x.at || 0) > (l.at || 0)) { x.data.at = x.at || 0; x.data.id = x.id; ones[x.id] = oneNorm(x.data); changed = true; }
+        return;
+      }
       const d = x.data;
       if (!d || typeof d.date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(d.date) || dirty[x.id]) return;
       const local = days[d.date];
       if (!local || (x.at || 0) > (local.at || 0)) { d.at = x.at || 0; days[d.date] = norm(d); changed = true; }
     });
     syncErr = null; lastSync = Date.now();
-    if (changed) persist();
+    if (changed) { persist(); migrateOld(); }
   } catch (e) { syncErr = e; }
   render();
 }
@@ -1029,16 +1321,15 @@ function renderSync() {
   else txt = "同期済み";
   p.className = cls;
   p.textContent = txt;
+  $("#syncSum").textContent = txt + (lastSync && hasConf() ? "・最後に同期 " + hhmm(lastSync) : "");
   const h = $("#syncHint");
-  if (h) {
-    if (!hasConf()) h.textContent = "記録はこの端末に保存されます（電波なしでOK）。スプシにも残すには、受付係の URL と合言葉を一度だけ入れてください。";
-    else if (!isOnline()) h.textContent = "今はオフライン。書いた分はこの端末に保存してあり、電波が戻ったら自動で送ります。" + (n ? "（送信待ち " + n + "件）" : "");
-    else if (syncErr) h.textContent = errMsg(syncErr) + (n ? "（送信待ち " + n + "件）" : "");
-    else h.textContent = (n ? "送信待ち " + n + "件。" : "全部スプシに送ってあります。") + (lastSync ? "最後に同期：" + hhmm(lastSync) : "");
-  }
+  if (!hasConf()) h.textContent = "記録はこの端末に保存されます（電波なしでOK）。スプシにも残すには、受付係の URL と合言葉を一度だけ入れてください。";
+  else if (!isOnline()) h.textContent = "今はオフライン。書いた分はこの端末に保存してあり、電波が戻ったら自動で送ります。" + (n ? "（送信待ち " + n + "件）" : "");
+  else if (syncErr) h.textContent = errMsg(syncErr) + (n ? "（送信待ち " + n + "件）" : "");
+  else h.textContent = (n ? "送信待ち " + n + "件。" : "全部スプシに送ってあります。") + (lastSync ? "最後に同期：" + hhmm(lastSync) : "");
   document.querySelectorAll(".sheetlink").forEach((a) => { if (conf.sheetUrl && /^https:\/\/docs\.google\.com\//.test(conf.sheetUrl)) { a.href = conf.sheetUrl; a.hidden = false; } else a.hidden = true; });
 }
-$("#syncPill").addEventListener("click", () => { setTab("home", "syncCard"); });
+$("#syncPill").addEventListener("click", () => { $("#syncCard").open = true; setTab("home", "syncCard"); });
 $("#syncNow").addEventListener("click", async () => {
   if (!hasConf()) { $("#connBox").open = true; $("#cUrl").focus(); return; }
   if (!isOnline()) { renderSync(); return; }
@@ -1170,7 +1461,7 @@ function renderResults(d) {
     const li = el("li");
     const body = el("div");
     const top = el("div", "tx");
-    top.append(el("span", "kind " + r.kind, (RKINDS.find((x) => x[0] === r.kind) || ["", ""])[1]), document.createTextNode(r.what));
+    top.append(el("span", "kind " + r.kind, optLabel(RKINDS, r.kind)), document.createTextNode(r.what));
     body.append(top);
     body.append(el("div", "why", r.why ? "なぜ：" + r.why : "なぜ：（まだ）"));
     li.append(body, delBtn("この記録を消す", () => edit(cur, (x) => { x.results = x.results.filter((z) => z.id !== r.id); })));
@@ -1184,26 +1475,6 @@ $("#rAdd").addEventListener("click", () => {
   edit(cur, (d) => { d.results.push(r); });
   $("#rWhat").value = ""; $("#rWhy").value = "";
   if (r.kind === "deal") toast("成約！", "なぜ取れたかを書いておくと、引き継ぎになる。", true);
-});
-
-/* ---------- 今日聞いた人 ---------- */
-function renderHeard(d) {
-  const ul = $("#hList");
-  ul.textContent = "";
-  (d.heard || []).forEach((h) => {
-    const li = el("li");
-    const body = el("div");
-    body.append(el("div", "tx", h.who), el("div", "why", "やったこと：" + (h.did || "") + "\nどうだった：" + (h.how || "")));
-    li.append(body, delBtn("この記録を消す", () => edit(cur, (x) => { x.heard = x.heard.filter((z) => z.id !== h.id); })));
-    ul.append(li);
-  });
-}
-$("#hAdd").addEventListener("click", () => {
-  const who = $("#hWho").value.trim();
-  if (!who) { $("#hWho").focus(); return; }
-  const h = {id: uid36(), who, did: $("#hDid").value.trim(), how: $("#hHow").value.trim(), at: Date.now()};
-  edit(cur, (d) => { d.heard.push(h); });
-  $("#hWho").value = ""; $("#hDid").value = ""; $("#hHow").value = "";
 });
 
 /* ---------- 夜の10分と送信 ---------- */
@@ -1233,17 +1504,21 @@ function joinResults(d, kinds) {
 }
 function reflRow(key, d) {
   return ["'" + key, cell(joinKind(d, "did")), cell(joinKind(d, "felt")), cell(joinKind(d, "hard")), cell(joinKind(d, "note")),
-    cell(joinResults(d, ["good", "deal"])), cell(joinResults(d, ["bad"])), cell(d.kaizen || ""), cell(d.next || ""),
-    cell((d.heard || []).map((h) => h.who + "：" + (h.did || "") + "／" + (h.how || "")).join("\n"))];
+    cell(joinResults(d, ["good", "deal"])), cell(joinResults(d, ["bad"])), cell(d.kaizen || ""), cell(d.next || "")];
 }
+/* 習慣タブの H〜J 列は、その日の 1on1（相手・質問・振り返り） */
 function habitRow(key, d) {
-  const w = d.words || {}, r = d.read || {}, o = d.one || {};
+  const w = d.words || {}, r = d.read || {};
+  const os = oneList().filter((o) => o.date === key).sort(oneSort);
+  const many = os.length > 1;
   return ["'" + key, w.morning || 0, w.move || 0, w.night || 0, wordsTotal(d),
     cell(r.done ? [r.book, r.ch].filter(Boolean).join("・") || "読んだ" : ""), cell(r.summary || ""),
-    cell(o.on ? o.who || "" : ""), cell(o.on ? [o.q1, o.q2, o.q3].filter((q) => (q || "").trim()).join("\n") : ""), cell(o.on ? o.after || "" : "")];
+    cell(os.map((o) => o.who + "（" + optLabel(OKINDS, o.kind) + "）").join("\n")),
+    cell(os.map((o) => (many ? o.who + "\n" : "") + o.qs.map((q) => (q.asked === true ? "○ " : q.asked === false ? "× " : "・") + q.t).join("\n")).join("\n")),
+    cell(os.map((o) => (many ? o.who + "\n" : "") + [o.said && "言っていたこと：" + o.said, o.good && "うまくいった：" + o.good, o.better && "次は：" + o.better].filter(Boolean).join("\n")).join("\n\n"))];
 }
-function hasHabit(d) {
-  return wordsTotal(d) || (d.read && (d.read.done || (d.read.summary || "").trim())) || (d.one && d.one.on);
+function hasHabit(key, d) {
+  return wordsTotal(d) || (d.read && (d.read.done || (d.read.summary || "").trim())) || oneList().some((o) => o.date === key);
 }
 function sendDay() {
   const st = $("#sendStatus");
@@ -1284,6 +1559,382 @@ function celebrate(n, key) {
     toast(n + "日連続！", r ? "ご褒美：" + r : "ご褒美が届いた。ホームで決めよう。", true);
   } else toast(n + "日連続", n === 1 ? "最初の1日。ここから。" : "今日も続いた。");
 }
+
+/* ---------- 1on1：一覧 ---------- */
+function oneState(o) {
+  if (o.done) return ["done", "振り返り済み"];
+  if (o.date < dayKey(new Date())) return ["todo", "振り返る"];
+  return o.qs.length ? ["ready", "準備OK"] : ["up", "準備まだ"];
+}
+function oneRow(o) {
+  const li = el("li");
+  const b = el("button", "orow");
+  b.type = "button";
+  const [y, m, d] = o.date.split("-").map(Number);
+  const dt = el("span", "odate");
+  dt.append(el("b", "", m + "/" + d), el("small", "", WD[new Date(y, m - 1, d).getDay()]));
+  const body = el("span");
+  const nm = el("span", "oname", o.who);
+  nm.append(el("span", "okind", optLabel(OKINDS, o.kind)));
+  const parts = [relDay(o.date) + (o.time ? " " + o.time : ""), optLabel(OHOWS, o.how)];
+  if (!o.done && o.date >= dayKey(new Date())) parts.push("質問 " + o.qs.length + "つ");
+  body.append(nm, el("span", "osub", parts.join("・")));
+  const [sc, st] = oneState(o);
+  b.append(dt, body, el("span", "ostate " + sc, st));
+  b.addEventListener("click", () => openOne(o.id));
+  li.append(b);
+  return li;
+}
+function openOne(id, step) {
+  const o = ones[id];
+  if (!o) return;
+  ov = {mode: "one", id, step: step || (o.done || o.date < dayKey(new Date()) ? "after" : "prep")};
+  render();
+  setTab("one");
+}
+function renderOnes() {
+  if (ov.mode === "one" && (!ones[ov.id] || ones[ov.id].deleted)) ov = {mode: "list"};
+  $("#oneList").hidden = ov.mode !== "list";
+  $("#oneDetail").hidden = ov.mode !== "one";
+  $("#onePerson").hidden = ov.mode !== "person";
+  const g = oneGroups();
+  $("#oneDot").hidden = !g.todo.length;
+  $("#oneDot").textContent = g.todo.length;
+  const dl = $("#whoList");
+  dl.textContent = "";
+  people().forEach((p) => { const op = el("option"); op.value = p.who; dl.append(op); });
+  if (ov.mode === "one") renderOneDetail(oneNorm(ones[ov.id]));
+  else if (ov.mode === "person") renderPerson(ov.who);
+  else renderOneList(g);
+}
+function renderOneList(g) {
+  /* いちばん近い予定 */
+  const hero = $("#oneHero");
+  hero.textContent = "";
+  const nx = g.up[0];
+  if (nx) {
+    hero.append(el("div", "hl", "次の 1on1"), el("h2", "", nx.who + " さん"));
+    hero.append(el("p", "hm", relDay(nx.date) + "　" + shortDate(nx.date) + (nx.time ? " " + nx.time : "") + "　" + optLabel(OKINDS, nx.kind) + "・" + optLabel(OHOWS, nx.how)));
+    const fs = focusList().filter((f) => nx.focus.includes(f.id)).map((f) => f.name);
+    hero.append(el("p", "hq", "質問 " + nx.qs.length + "つ" + (fs.length ? "　目的：" + fs.join("・") : "　目的はまだ")));
+    const row = el("div", "row");
+    const b1 = el("button", "bw", "準備する"), b2 = el("button", "bo", "話すときの画面");
+    b1.type = b2.type = "button";
+    b1.addEventListener("click", () => openOne(nx.id, "prep"));
+    b2.addEventListener("click", () => openOne(nx.id, "talk"));
+    row.append(b1, b2);
+    hero.append(row);
+  } else {
+    hero.append(el("div", "hl", "次の 1on1"), el("h2", "", "予定はまだなし"));
+    hero.append(el("p", "hm", "話す約束をしたら、ここに入れておこう。TABIPPO の人、日本にいる人との電話も。"));
+  }
+  $("#oneAddBtn").hidden = addOpen;
+  $("#oneAddForm").hidden = !addOpen;
+  if (addOpen) {
+    seg($("#nKind"), OKINDS, af.kind, (v) => { af.kind = v; render(); });
+    seg($("#nHow"), OHOWS, af.how, (v) => { af.how = v; render(); });
+  }
+  const fill = (ul, list, emptyMsg) => {
+    ul.textContent = "";
+    if (!list.length && emptyMsg) ul.append(el("li", "empty", emptyMsg));
+    list.forEach((o) => ul.append(oneRow(o)));
+  };
+  fill($("#oneUp"), g.up, "予定はありません。");
+  $("#oneUpN").textContent = g.up.length ? g.up.length + "件" : "";
+  fill($("#oneTodo"), g.todo);
+  $("#oneTodoCard").hidden = !g.todo.length;
+  fill($("#oneDone"), g.done.slice(0, 30), "まだありません。");
+  $("#oneDoneN").textContent = g.done.length ? g.done.length + "件" : "まだなし";
+  const pp = $("#onePeople");
+  pp.textContent = "";
+  const ps = people();
+  if (!ps.length) pp.append(el("p", "empty", "1on1 を入れると、ここに名前が並ぶ。"));
+  ps.forEach((p) => {
+    const b = el("button", "", p.who);
+    b.type = "button";
+    b.append(el("small", "", p.n + "回"));
+    b.addEventListener("click", () => { ov = {mode: "person", who: p.who}; render(); window.scrollTo({top: 0}); });
+    pp.append(b);
+  });
+  renderFocusCard();
+}
+function renderFocusCard() {
+  const fl = focusList();
+  $("#focusSum").textContent = fl.length + "つ・意識することを決めたもの " + fl.filter((f) => (f.mind || "").trim()).length + "つ";
+  setVal("digs", digList().join("\n"));
+  const box = $("#focusList");
+  if (box.contains(document.activeElement)) return;
+  box.textContent = "";
+  fl.forEach((f) => {
+    const li = el("li");
+    const top = el("div", "frow");
+    const nm = el("input");
+    nm.type = "text"; nm.value = f.name; nm.setAttribute("aria-label", "伸ばしたい力の名前");
+    nm.addEventListener("change", () => { const v = nm.value.trim(); if (v) setFocus(f.id, {name: v}); });
+    top.append(nm, delBtn(f.name + "を消す", () => saveSettings((x) => { x.focus = clone(focusList()).filter((z) => z.id !== f.id); })));
+    const ta = el("textarea");
+    ta.rows = 2; ta.placeholder = "意識すること　" + focusHint(f.id); ta.value = f.mind || "";
+    ta.setAttribute("aria-label", f.name + "のために意識すること");
+    ta.addEventListener("input", () => { const v = ta.value; debounced("fm" + f.id, () => setFocus(f.id, {mind: v.trim()})); });
+    li.append(top, ta);
+    box.append(li);
+  });
+}
+$("#fAdd").addEventListener("click", () => {
+  const v = $("#fNew").value.trim();
+  if (!v) { $("#fNew").focus(); return; }
+  saveSettings((x) => { x.focus = clone(focusList()).concat({id: "f" + uid36(), name: v, mind: ""}); });
+  $("#fNew").value = "";
+});
+$("#digs").addEventListener("input", (e) => { const v = e.target.value; debounced("digs", () => saveSettings((x) => { x.digs = v; })); });
+
+/* 1on1 を入れる */
+$("#oneAddBtn").addEventListener("click", () => {
+  addOpen = true;
+  if (!$("#nDate").value) $("#nDate").value = dayKey(new Date());
+  render();
+  $("#nWho").focus();
+});
+$("#nCancel").addEventListener("click", () => { addOpen = false; $("#nState").textContent = ""; render(); });
+$("#nWho").addEventListener("change", () => {
+  const p = people().find((x) => x.who === $("#nWho").value.trim());
+  if (p) { af.kind = p.kind; af.how = p.how; render(); }
+});
+$("#nGo").addEventListener("click", () => {
+  const who = $("#nWho").value.trim();
+  if (!who) { $("#nState").textContent = "相手の名前を入れてください。"; $("#nWho").focus(); return; }
+  const date = $("#nDate").value || dayKey(new Date()), time = $("#nTime").value || "";
+  const id = "o-" + uid36();
+  saveOne(id, (o) => { Object.assign(o, {id, who, kind: af.kind, how: af.how, date, time, createdAt: Date.now()}); });
+  addOpen = false;
+  $("#nWho").value = ""; $("#nTime").value = ""; $("#nDate").value = ""; $("#nState").textContent = "";
+  openOne(id, "prep");
+  toast("入れた", who + "さんと " + shortDate(date) + "。聞きたいことを考えておこう。");
+});
+
+/* 人ごと */
+function renderPerson(who) {
+  const list = oneList().filter((o) => o.who === who).sort(oneSort).reverse();
+  if (!list.length) { ov = {mode: "list"}; renderOnes(); return; }
+  $("#psWho").textContent = who + " さん";
+  $("#psMeta").textContent = optLabel(OKINDS, list[0].kind) + "・1on1 " + list.length + "回（最初 " + shortDate(list[list.length - 1].date) + "）";
+  const ul = $("#psList");
+  ul.textContent = "";
+  list.forEach((o) => {
+    const li = el("li", "card");
+    const hd = el("div", "cardhd");
+    hd.append(el("h3", "", shortDate(o.date) + (o.time ? " " + o.time : "")));
+    const [sc, st] = oneState(o);
+    hd.append(el("span", "ostate " + sc, st));
+    li.append(hd);
+    const add = (t, v) => { if ((v || "").trim()) { li.append(el("b", "", t)); li.append(el("p", "tx", v)); } };
+    add("言っていたこと", o.said);
+    add("次に話したいこと", o.nextTalk);
+    if (!(o.said || "").trim() && !(o.nextTalk || "").trim()) li.append(el("p", "empty", o.qs.length ? "質問 " + o.qs.length + "つ（" + o.qs.map((q) => q.t).join("／") + "）" : "まだ何も書いていない。"));
+    const b = el("button", "textbtn", "開く");
+    b.type = "button";
+    b.addEventListener("click", () => openOne(o.id));
+    li.append(b);
+    ul.append(li);
+  });
+}
+$("#psBack").addEventListener("click", () => { ov = {mode: "list"}; render(); window.scrollTo({top: 0}); });
+$("#psAdd").addEventListener("click", () => {
+  const who = ov.who, p = people().find((x) => x.who === who);
+  ov = {mode: "list"}; addOpen = true;
+  $("#nWho").value = who;
+  if (!$("#nDate").value) $("#nDate").value = dayKey(new Date());
+  if (p) { af.kind = p.kind; af.how = p.how; }
+  render();
+  setTab("one", "oneAddCard");
+});
+
+/* ---------- 1on1：1件 ---------- */
+const STEPS = [["prep", "準備", "前に"], ["talk", "話すとき", "見ながら"], ["after", "振り返り", "あとで"]];
+function selFocus(o) { return focusList().filter((f) => o.focus.includes(f.id)); }
+function renderOneDetail(o) {
+  $("#odWho").textContent = o.who + " さん";
+  $("#odKind").textContent = optLabel(OKINDS, o.kind);
+  $("#odMeta").textContent = relDay(o.date) + "　" + label(o.date) + (o.time ? " " + o.time : "") + "　" + optLabel(OHOWS, o.how);
+  setVal("eWho", o.who); setVal("eDate", o.date); setVal("eTime", o.time || "");
+  seg($("#eKind"), OKINDS, o.kind, (v) => saveOne(o.id, (x) => { x.kind = v; }));
+  seg($("#eHow"), OHOWS, o.how, (v) => saveOne(o.id, (x) => { x.how = v; }));
+  const sb = $("#odStep");
+  sb.textContent = "";
+  STEPS.forEach(([k, l, s]) => {
+    const b = el("button", "", l);
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(ov.step === k));
+    b.append(el("small", "", s));
+    b.addEventListener("click", () => { ov.step = k; render(); });
+    sb.append(b);
+  });
+  $("#stPrep").hidden = ov.step !== "prep";
+  $("#stTalk").hidden = ov.step !== "talk";
+  $("#stAfter").hidden = ov.step !== "after";
+  if (ov.step === "prep") renderPrep(o);
+  else if (ov.step === "talk") renderTalk(o);
+  else renderAfter(o);
+}
+function introCount(v) { const n = v.replace(/\s/g, "").length; return n ? n + "字（30秒で話せるのは150字くらい）" : ""; }
+function renderPrep(o) {
+  const pb = $("#prevBox"), p = prevWith(o);
+  pb.textContent = "";
+  pb.hidden = !(p && ((p.said || "").trim() || (p.nextTalk || "").trim() || (p.better || "").trim()));
+  if (!pb.hidden) {
+    pb.append(el("h3", "", "前回（" + shortDate(p.date) + "）の " + o.who + " さん"));
+    [["言っていたこと", p.said], ["次に話したいと思ったこと", p.nextTalk], ["次はこうすると決めたこと", p.better]].forEach(([t, v]) => {
+      if ((v || "").trim()) { pb.append(el("b", "", t)); pb.append(el("p", "tx", v)); }
+    });
+  }
+  const fl = focusList(), pf = $("#pFocus");
+  pf.textContent = "";
+  fl.forEach((f) => {
+    const on = o.focus.includes(f.id);
+    const b = el("button", "", f.name);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(on));
+    b.addEventListener("click", () => saveOne(o.id, (x) => { x.focus = on ? x.focus.filter((z) => z !== f.id) : x.focus.concat(f.id); }));
+    pf.append(b);
+  });
+  const pm = $("#pMinds");
+  if (!(pm.contains(document.activeElement) && pm.dataset.for === o.id)) {
+    pm.dataset.for = o.id;
+    pm.textContent = "";
+    selFocus(o).forEach((f) => {
+      const li = el("li");
+      li.append(el("b", "", f.name + "：いつも意識すること"));
+      const ta = el("textarea");
+      ta.rows = 2; ta.value = f.mind || ""; ta.placeholder = focusHint(f.id) + "（ここで決めると、次からも出てくる）";
+      ta.setAttribute("aria-label", f.name + "のために意識すること");
+      ta.addEventListener("input", () => { const v = ta.value; debounced("fm" + f.id, () => setFocus(f.id, {mind: v.trim()})); });
+      li.append(ta);
+      pm.append(li);
+    });
+  }
+  setVal("pMind", o.mind || ""); setVal("pWant", o.want || ""); setVal("pIntro", o.intro || "");
+  $("#introN").textContent = introCount(o.intro || "");
+  const ul = $("#pQs");
+  if (ul.contains(document.activeElement) && ul.dataset.for === o.id) return;
+  ul.dataset.for = o.id;
+  ul.textContent = "";
+  if (!o.qs.length) ul.append(el("li", "empty", "まだ質問がありません。"));
+  o.qs.forEach((q, i) => {
+    const li = el("li");
+    li.append(el("span", "qn", String(i + 1)));
+    const inp = el("input");
+    inp.type = "text"; inp.value = q.t; inp.setAttribute("aria-label", "質問" + (i + 1));
+    inp.addEventListener("change", () => { const v = inp.value.trim(); if (v) saveOne(o.id, (x) => { const z = x.qs.find((y) => y.id === q.id); if (z) z.t = v; }); });
+    li.append(inp, delBtn("この質問を消す", () => saveOne(o.id, (x) => { x.qs = x.qs.filter((y) => y.id !== q.id); })));
+    ul.append(li);
+  });
+}
+function addQ() {
+  const t = $("#pQIn"), v = t.value.trim();
+  if (!v) { t.focus(); return; }
+  saveOne(ov.id, (o) => { o.qs.push({id: uid36(), t: v, asked: null}); });
+  t.value = ""; t.focus();
+}
+$("#pQAdd").addEventListener("click", addQ);
+$("#pQIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addQ(); } });
+function renderTalk(o) {
+  const tm = $("#tMinds");
+  tm.textContent = "";
+  const items = selFocus(o).map((f) => (f.mind || "").trim() ? [f.name, f.mind.trim()] : ["", f.name]);
+  if ((o.mind || "").trim()) items.unshift(["この回", o.mind.trim()]);
+  if (!items.length) tm.append(el("li", "empty", "準備で目的を選ぶと、ここに出る。"));
+  items.forEach(([n, t]) => { const li = el("li"); if (n) li.append(el("small", "", n)); li.append(document.createTextNode(t)); tm.append(li); });
+  const ul = $("#tQs");
+  ul.textContent = "";
+  if (!o.qs.length) ul.append(el("li", "empty", "質問はまだありません。"));
+  o.qs.forEach((q) => {
+    const li = el("li");
+    const b = el("button");
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(q.asked === true));
+    b.append(el("span", "box", q.asked === true ? "✓" : ""), el("span", "", q.t));
+    b.addEventListener("click", () => saveOne(o.id, (x) => { const z = x.qs.find((y) => y.id === q.id); if (z) z.asked = z.asked === true ? null : true; }));
+    li.append(b);
+    ul.append(li);
+  });
+  $("#tWantBox").hidden = !(o.want || "").trim();
+  $("#tWant").textContent = o.want || "";
+  $("#tIntroBox").hidden = !(o.intro || "").trim();
+  $("#tIntro").textContent = o.intro || "";
+  const dg = $("#tDigs");
+  dg.textContent = "";
+  digList().forEach((t) => dg.append(el("span", "", t)));
+  setVal("tSaid", o.said || "");
+}
+function renderAfter(o) {
+  setVal("aSaid", o.said || ""); setVal("aGood", o.good || ""); setVal("aBetter", o.better || ""); setVal("aNext", o.nextTalk || "");
+  const aq = $("#aQs");
+  aq.textContent = "";
+  if (!o.qs.length) aq.append(el("li", "empty", "準備した質問はありません。"));
+  o.qs.forEach((q) => {
+    const li = el("li");
+    li.append(el("div", "tx", q.t));
+    const s = el("div", "seg");
+    seg(s, [["y", "聞けた"], ["n", "聞けなかった"]], q.asked === true ? "y" : q.asked === false ? "n" : "", (v) => saveOne(o.id, (x) => {
+      const z = x.qs.find((y) => y.id === q.id);
+      if (!z) return;
+      const want = v === "y";
+      z.asked = z.asked === want ? null : want;
+    }));
+    li.append(s);
+    aq.append(li);
+  });
+  const ev = $("#aEval");
+  ev.textContent = "";
+  const items = selFocus(o).map((f) => [f.id, f.name, (f.mind || "").trim()]);
+  if ((o.mind || "").trim()) items.unshift(["_mind", "この回で特に意識すること", o.mind.trim()]);
+  if (!items.length) ev.append(el("li", "empty", "準備で目的を選ぶと、ここでふり返れる。"));
+  items.forEach(([id, n, t]) => {
+    const li = el("li");
+    li.append(el("div", "", n));
+    if (t) li.append(el("small", "tx", t));
+    const s = el("div", "seg");
+    seg(s, EVAL, o.eval[id] || "", (v) => saveOne(o.id, (x) => { if (x.eval[id] === v) delete x.eval[id]; else x.eval[id] = v; }));
+    li.append(s);
+    ev.append(li);
+  });
+  $("#aDone").hidden = !!o.done;
+  $("#aDoneMsg").hidden = !o.done;
+  $("#aReopen").hidden = !o.done;
+  $("#aDoneMsg").textContent = o.done ? "振り返り済み（" + shortDate(dayKey(new Date(o.doneAt || o.at))) + "）" : "";
+}
+[["pMind", "mind"], ["pWant", "want"], ["pIntro", "intro"], ["tSaid", "said"], ["aSaid", "said"], ["aGood", "good"], ["aBetter", "better"], ["aNext", "nextTalk"]].forEach(([elId, f]) => {
+  const t = document.getElementById(elId);
+  t.addEventListener("input", () => {
+    const id = ov.id, v = t.value;
+    if (elId === "pIntro") $("#introN").textContent = introCount(v);
+    debounced(elId, () => { if (ones[id]) saveOne(id, (o) => { o[f] = v; }); });
+  });
+});
+$("#eWho").addEventListener("change", (e) => { const v = e.target.value.trim(); if (v) saveOne(ov.id, (o) => { o.who = v; }); });
+$("#eDate").addEventListener("change", (e) => { const v = e.target.value; if (v) saveOne(ov.id, (o) => { o.date = v; }); });
+$("#eTime").addEventListener("change", (e) => { const v = e.target.value; saveOne(ov.id, (o) => { o.time = v; }); });
+armDelete($("#eDel"), () => {
+  const id = ov.id, who = (ones[id] || {}).who;
+  ov = {mode: "list"};
+  saveOne(id, (o) => { o.deleted = true; });
+  toast("消した", who + "さんとの 1on1 を消した。");
+  window.scrollTo({top: 0});
+}, "この1on1を消す", "もう一度押すと消える");
+$("#odBack").addEventListener("click", () => { ov = {mode: "list"}; render(); window.scrollTo({top: 0}); });
+$("#goTalk").addEventListener("click", () => { ov.step = "talk"; render(); window.scrollTo({top: 0}); });
+$("#goAfter").addEventListener("click", () => { ov.step = "after"; render(); window.scrollTo({top: 0}); });
+$("#aDone").addEventListener("click", () => {
+  const o = ones[ov.id];
+  if (!o) return;
+  saveOne(o.id, (x) => { x.done = true; x.doneAt = Date.now(); });
+  /* その日をもう送ってあれば、習慣タブの 1on1 の列も書き直す */
+  if (days[o.date] && days[o.date].sentAt) save(o.date, (x) => { x.sheetWant = Date.now(); });
+  toast("振り返った", o.who + "さんの話を残した。次に話すときの準備に出てくる。");
+});
+$("#aReopen").addEventListener("click", () => saveOne(ov.id, (o) => { o.done = false; }));
+timerFor($("#introBtn"), $("#introT"), 30, "30秒で話す", ["30秒！", "言いきれた？ 長かったら、削れるところを探そう。"]);
 
 /* ---------- 学び ---------- */
 function renderKinfure(k) {
@@ -1437,12 +2088,6 @@ function renderLearn(d) {
   setVal("rCh", r.ch || "");
   $("#rDone").checked = !!r.done;
   setVal("summary", r.summary || "");
-  const o = d.one || {};
-  $("#oneOn").checked = !!o.on;
-  $("#oneBody").hidden = !o.on;
-  setVal("oneWho", o.who || "");
-  setVal("oneQ1", o.q1 || ""); setVal("oneQ2", o.q2 || ""); setVal("oneQ3", o.q3 || "");
-  setVal("oneAfter", o.after || "");
 }
 bindText("rBook", (d, v) => { d.read.book = v; });
 bindText("rCh", (d, v) => { d.read.ch = v; });
@@ -1454,199 +2099,24 @@ $("#rDone").addEventListener("change", (e) => {
   edit(cur, (d) => { d.read.done = on; if (book && d.read.book == null) d.read.book = book; });
   if (on) toast("1章読んだ", "次は1分で要約しよう。");
 });
-$("#oneOn").addEventListener("change", (e) => { const on = e.target.checked; edit(cur, (d) => { d.one.on = on; }); });
-bindText("oneWho", (d, v) => { d.one.who = v; });
-bindText("oneQ1", (d, v) => { d.one.q1 = v; });
-bindText("oneQ2", (d, v) => { d.one.q2 = v; });
-bindText("oneQ3", (d, v) => { d.one.q3 = v; });
-bindText("oneAfter", (d, v) => { d.one.after = v; });
-
-/* 1分で話す */
-let tick = null, endAt = 0;
-function stopTimer() { clearInterval(tick); tick = null; $("#timer").hidden = true; $("#oneMin").textContent = "1分で話す"; }
-$("#oneMin").addEventListener("click", () => {
-  if (tick) { stopTimer(); if (dict && dict.active()) dict.stop().catch(() => {}); return; }
-  if (dict) {
-    if (dict.active()) dict.stop().catch(() => {});
-    micTarget = "summary";
-    dict.start().catch((e) => {
-      const code = e && e.code;
-      if (code === "not_granted" || code === "unavailable") $("#micNote").textContent = "ここでは声を文字にできません。タイマーだけ動かすので、話したあとに打ってね。";
-      setMicUI();
-    });
-    setMicUI();
-  }
-  endAt = Date.now() + 60000;
-  $("#timer").hidden = false;
-  $("#timer").textContent = "60";
-  $("#oneMin").textContent = "止める";
-  tick = setInterval(() => {
-    const s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-    $("#timer").textContent = String(s);
-    if (s <= 0) { stopTimer(); if (dict && dict.active()) dict.stop().catch(() => {}); toast("1分！", "要約を読み返してみよう。"); }
-  }, 250);
-});
-
-/* ---------- お金 ---------- */
-function moneyRow(key, m) {
-  return ["'" + key, "'" + hhmm(m.at), m.type === "in" ? "収入" : "支出", m.cat, cell(m.text || ""), m.amount,
-    m.cur === "JPY" ? "円" : "GHS",
-    m.type === "in" ? "" : (PAY.find((p) => p[0] === m.pay) || ["", ""])[1],
-    m.type === "in" ? "" : (KEIHI.find((p) => p[0] === m.keihi) || ["", ""])[1]];
-}
-function moneyPending(d) {
-  const ms = d.money || [];
-  return ms.filter((m) => !m.sent || m.dirty).length + (d.moneyDel || []).filter((x) => x.id).length;
-}
-function renderMoneyForm() {
-  seg($("#mType"), [["out", "支出"], ["in", "収入"]], mf.type, (v) => { mf.type = v; mf.cat = CATS[v][0]; renderMoneyForm(); });
-  seg($("#mCur"), [["GHS", "GHS"], ["JPY", "円"]], mf.cur, (v) => { mf.cur = v; renderMoneyForm(); });
-  seg($("#mCat"), CATS[mf.type].map((c) => [c, c]), mf.cat, (v) => { mf.cat = v; renderMoneyForm(); });
-  seg($("#mPay"), PAY, mf.pay, (v) => { mf.pay = v; renderMoneyForm(); });
-  seg($("#mKeihi"), KEIHI, mf.keihi, (v) => { mf.keihi = v; renderMoneyForm(); });
-  $("#mOutOnly").hidden = mf.type !== "out";
-}
-function addMoney() {
-  const a = $("#mAmt");
-  const n = parseFloat(String(a.value).replace(/[,，\s]/g, ""));
-  if (!(n > 0)) { $("#mState").textContent = "金額を入れてください。"; a.focus(); return; }
-  const m = {id: uid36(), type: mf.type, cat: mf.cat, text: $("#mText").value.trim(), amount: Math.round(n * 100) / 100, cur: mf.cur, at: Date.now()};
-  if (mf.type === "out") { m.pay = mf.pay; m.keihi = mf.keihi; }
-  save(cur, (d) => { d.money.push(m); });
-  a.value = ""; $("#mText").value = "";
-  $("#mState").textContent = (m.type === "in" ? "収入 " : "支出 ") + fmt(m.amount, m.cur) + " を追加しました。";
-}
-$("#mAdd").addEventListener("click", addMoney);
-$("#mAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMoney(); } });
-$("#mText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMoney(); } });
-function setKeihi(key, id, v) {
-  save(key, (x) => { const t = x.money.find((z) => z.id === id); if (t) { t.keihi = v; if (t.sent) t.dirty = true; } });
-}
-function renderMoney(d) {
-  const ul = $("#mList");
-  ul.textContent = "";
-  const ms = (d.money || []).slice().sort((a, b) => a.at - b.at);
-  if (!ms.length) ul.append(el("li", "empty", "この日のお金はまだありません。"));
-  ms.forEach((m) => {
-    const li = el("li");
-    const body = el("div");
-    body.append(el("div", "tx", m.cat + (m.text ? "　" + m.text : "")));
-    if (m.type === "out") {
-      body.append(el("span", "meta", (PAY.find((p) => p[0] === m.pay) || ["", ""])[1] + "　"));
-      const k = KEIHI.find((p) => p[0] === m.keihi) || KEIHI[0];
-      const b = el("button", "badge " + k[0], "経費：" + k[1]);
-      b.type = "button";
-      b.setAttribute("aria-label", "経費になるかを切り替える（今：" + k[1] + "）");
-      b.addEventListener("click", () => { const i = KEIHI.findIndex((p) => p[0] === m.keihi); setKeihi(cur, m.id, KEIHI[(i + 1) % KEIHI.length][0]); });
-      body.append(b);
-    }
-    const amt = el("div", "money" + (m.type === "in" ? " in" : ""), (m.type === "in" ? "+" : "−") + fmt(m.amount, m.cur));
-    li.append(el("span", "tm", hhmm(m.at)), body, amt, delBtn("このお金の記録を消す", () => save(cur, (x) => {
-      x.money = x.money.filter((z) => z.id !== m.id);
-      if (m.sent) { x.moneyDel = x.moneyDel || []; x.moneyDel.push({id: m.id, time: hhmm(m.at)}); }
-    })));
-    ul.append(li);
-  });
-  const p = moneyPending(d);
-  $("#mSendStatus").textContent = moneyWanted(d) ? pendingText() : "";
-  $("#mPending").textContent = p ? "スプシに未送信 " + p + "件" + (moneyWanted(d) ? "（" + (isOnline() && hasConf() ? "送る順番待ち" : "電波が戻ったら送る") + "）" : "") : (ms.length ? "全部スプシに送ってあります" : "");
-  renderMonth();
-}
-function renderMonth() {
-  const month = cur.slice(0, 7);
-  $("#monthTitle").textContent = Number(month.slice(5)) + "月の合計";
-  const agg = {}, unknown = [];
-  Object.keys(days).sort().forEach((k) => {
-    (days[k].money || []).forEach((m) => {
-      if (m.type === "out" && m.keihi === "unknown") unknown.push([k, m]);
-      if (!k.startsWith(month)) return;
-      const a = agg[m.cur] || (agg[m.cur] = {out: 0, in: 0, keihi: 0, cats: {}});
-      if (m.type === "in") a.in += m.amount;
-      else { a.out += m.amount; a.cats[m.cat] = (a.cats[m.cat] || 0) + m.amount; if (m.keihi === "yes") a.keihi += m.amount; }
-    });
-  });
-  const box = $("#monthSum");
-  box.textContent = "";
-  const curs = ["GHS", "JPY"].filter((c) => agg[c]);
-  if (!curs.length) box.append(el("p", "empty", "この月の記録はまだありません。"));
-  curs.forEach((c) => {
-    const a = agg[c];
-    box.append(el("p", "cur", c === "JPY" ? "日本円" : "セディ（GHS）"));
-    const t = el("table", "sumtbl");
-    const add = (th, val, cls) => { const tr = el("tr", cls || ""); tr.append(el("th", "", th), el("td", "", val)); t.append(tr); };
-    add("使ったお金", fmt(a.out, c), "bigrow");
-    Object.keys(a.cats).forEach((cat) => add("　" + cat, fmt(a.cats[cat], c)));
-    add("入ったお金", fmt(a.in, c));
-    add("差し引き", (a.in - a.out < 0 ? "−" : "") + fmt(Math.abs(a.in - a.out), c));
-    add("うち経費になる", fmt(a.keihi, c));
-    box.append(t);
-  });
-  const ul = $("#unknownList");
-  ul.textContent = "";
-  if (!unknown.length) ul.append(el("li", "empty", "確かめるものはありません。"));
-  unknown.slice(-20).reverse().forEach(([k, m]) => {
-    const li = el("li");
-    li.append(el("div", "", label(k) + "　" + m.cat + (m.text ? "・" + m.text : "") + "　" + fmt(m.amount, m.cur)));
-    const btns = el("div", "btns");
-    [["yes", "なる"], ["no", "ならない"]].forEach(([v, l]) => {
-      const b = el("button", "badge", l);
-      b.type = "button";
-      b.addEventListener("click", () => setKeihi(k, m.id, v));
-      btns.append(b);
-    });
-    li.append(btns);
-    ul.append(li);
-  });
-}
-$("#mSend").addEventListener("click", () => {
-  const st = $("#mSendStatus");
-  st.classList.remove("err");
-  if (!moneyPending(getDay(cur))) { st.textContent = "送るものはありません。"; return; }
-  save(cur, (x) => { x.moneyWant = Date.now(); });
-  scheduleFlush(0);
-  st.textContent = pendingText();
-});
-
-/* ---------- 音声 ---------- */
-function setMicUI() {
-  document.querySelectorAll("button.mic").forEach((b) => {
-    const on = !!(dict && dict.active() && micTarget === b.dataset.target);
-    b.setAttribute("aria-pressed", String(on));
-    b.textContent = on ? "止める" : "話す";
-  });
-}
-document.querySelectorAll("button.mic").forEach((b) => {
-  b.addEventListener("click", () => {
-    if (!dict) return;
-    const target = b.dataset.target;
-    if (dict.active() && micTarget === target) { dict.stop().catch(() => {}); return; }
-    if (dict.active()) dict.stop().catch(() => {});
-    micTarget = target;
-    dict.start().catch((e) => {
-      const code = e && e.code;
-      if (code === "not_granted" || code === "unavailable") document.querySelectorAll("button.mic").forEach((x) => { x.hidden = true; });
-      else if (code === "rate_limited") notice("今は音声入力が混み合っています。少し待ってから押してください。");
-      setMicUI();
-    });
-    setMicUI();
-  });
-});
+timerFor($("#oneMin"), $("#timer"), 60, "1分で話す", ["1分！", "要約を読み返してみよう。"]);
 
 /* ---------- 起動 ---------- */
 async function boot() {
   renderChips();
   renderRKind();
-  renderMoneyForm();
-  $("#micNote").textContent = "話して入れるときは、スマホのキーボードのマイクを使ってね。";
   conf = Object.assign({url: "", key: "", sheetUrl: ""}, lsGet(LS_CONF, {}));
   dirty = lsGet(LS_DIRTY, {}) || {};
   const saved = lsGet(LS_DAYS, {}) || {};
   Object.keys(saved).forEach((k) => { const d = saved[k]; if (d && typeof d.date === "string") days[d.date] = norm(d); });
+  const so = lsGet(LS_ONES, {}) || {};
+  Object.keys(so).forEach((k) => { if (so[k] && typeof so[k] === "object") ones[k] = oneNorm(so[k]); });
   settings = lsGet(LS_SET, null) || {rewards: {}, got: {}};
   settings.rewards = settings.rewards || {}; settings.got = settings.got || {};
+  migrateOld();
   $("#cUrl").value = conf.url || "";
   $("#cKey").value = conf.key || "";
-  if (!hasConf()) $("#connBox").open = true;
+  if (!hasConf()) { $("#syncCard").open = true; $("#connBox").open = true; }
   loaded = true;
   render();
   /* ブラウザが勝手に記録を消さないように頼む（効かない端末もある） */
