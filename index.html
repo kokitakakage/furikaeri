@@ -305,7 +305,7 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
 .aq small{color:var(--sub);font-size:13px}
 .donebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .actbar{display:none}
-.appver{font-size:12px;color:var(--sub);margin:8px 0 0}
+.hver{display:block;font-family:"Noto Sans JP",sans-serif;font-weight:400;font-size:11px;opacity:.75;letter-spacing:.02em}
 .donebar .ok{color:var(--green);font-weight:700}
 .timeline{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
 .timeline li p{margin:6px 0 0}
@@ -335,7 +335,7 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
 
 <header class="band top">
   <div class="wrap hd">
-    <h1>毎日の振り返り</h1>
+    <h1>毎日の振り返り<span class="hver">版 12/09 22:33</span></h1>
     <div class="datenav">
       <button id="prev" type="button" aria-label="前の日">‹</button>
       <div id="dateLabel"></div>
@@ -415,7 +415,6 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
         <details class="card fold" id="syncCard">
           <summary><span><span class="st">スプシとつなぐ</span><span class="sm" id="syncSum"></span></span></summary>
           <p class="hint" id="syncHint"></p>
-          <p class="appver">アプリの版：12/09 22:32</p>
           <details id="connBox">
             <summary>つなぎ先を入れる</summary>
             <label class="lbl" for="cUrl">受付係の URL</label>
