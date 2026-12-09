@@ -1,5 +1,5 @@
 // 毎日の振り返り：一度開けば電波が無くても開けるようにする
-const CACHE = "furikaeri-20261208235420";
+const CACHE = "furikaeri-20261209222536";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
