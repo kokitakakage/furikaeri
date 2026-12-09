@@ -1,5 +1,5 @@
 // 毎日の振り返り：一度開けば電波が無くても開けるようにする
-const CACHE = "furikaeri-20261209222536";
+const CACHE = "furikaeri-20261209223207";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -25,11 +25,14 @@ self.addEventListener("fetch", e => {
   if (url.hostname.endsWith("script.google.com") || url.hostname.endsWith("googleusercontent.com")) return; // 受付係とのやりとりは保存しない
   const isPage = req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/index.html"));
   if (isPage) {
+    // 電波が遅くて 4 秒で間に合わなくても、届いたら新しい版を保存しておく（次に開いたときに新しくなる）
+    const net = fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
+      return res;
+    });
+    e.waitUntil(net.then(() => {}, () => {}));
     e.respondWith(
-      withTimeout(fetch(req), 4000).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
-        return res;
-      }).catch(() => caches.match("./index.html").then(hit => hit || caches.match("./")))
+      withTimeout(net, 4000).catch(() => caches.match("./index.html").then(hit => hit || caches.match("./")).then(hit => hit || net))
     );
     return;
   }
