@@ -201,6 +201,11 @@ details.fold[open]>summary{margin-bottom:10px}
 .kind.good{background:var(--green);color:var(--on-green)}
 .kind.bad{background:var(--redbg);color:var(--red)}
 .kind.deal{background:var(--gold);color:#2a1d00}
+.atag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:1px;background:var(--tint);color:var(--green)}
+.atag.life{background:var(--night);color:light-dark(#7a5200,#f2c35e)}
+.people button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.people button[aria-pressed=true] small{color:inherit}
+#swTally{margin-bottom:6px}
 .why{font-size:14px;color:var(--sub);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .night{background:var(--night);border:2px solid var(--gold)}
 .night label{display:block;font-weight:700;margin:12px 0 4px}
@@ -335,7 +340,7 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
 
 <header class="band top">
   <div class="wrap hd">
-    <h1>毎日の振り返り<span class="hver">版 12/09 22:33</span></h1>
+    <h1>毎日の振り返り<span class="hver">版 12/09 23:58</span></h1>
     <div class="datenav">
       <button id="prev" type="button" aria-label="前の日">‹</button>
       <div id="dateLabel"></div>
@@ -449,10 +454,32 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
           <div class="row"><span class="saved grow" id="wkHint"></span><button type="button" id="wkMode" class="textbtn"></button></div>
         </div>
         <div class="card">
-          <h3>メモ（日中に一言）</h3>
+          <h3>今日のこと（一言メモ）</h3>
+          <p class="hint" style="margin-bottom:8px">業務だけでなく、TABIPPO やプライベートも。殴り書きでいい。</p>
+          <div class="seg" id="areaSeg" role="radiogroup" aria-label="どこでのこと"></div>
           <div class="chips" id="chips" role="radiogroup" aria-label="書く項目" style="margin:10px 0"></div>
-          <textarea id="memo" rows="3" placeholder="殴り書きでいい。思いついたら一言。"></textarea>
+          <textarea id="memo" rows="3" placeholder="思いついたら一言。"></textarea>
           <div class="row"><span class="grow"></span><button type="button" id="add" class="primary">追加</button></div>
+        </div>
+        <div class="card" id="swCard">
+          <h3>強み・弱みが出た場面</h3>
+          <p class="hint">自分らしさが出たと思ったら残す。あとで自己分析や面接で話す材料になる。</p>
+          <div class="seg" id="swType" role="radiogroup" aria-label="強みか弱みか"></div>
+          <div class="seg" id="swArea" role="radiogroup" aria-label="どこでのこと" style="margin-top:8px"></div>
+          <label class="lbl" for="swName">どんな力・くせ</label>
+          <input type="text" id="swName" list="swNames" autocomplete="off" placeholder="例：継続力／段取り／人に頼るのが遅い">
+          <datalist id="swNames"></datalist>
+          <label class="lbl" for="swScene">どんな場面で</label>
+          <textarea id="swScene" rows="2" placeholder="何があって、自分はどう動いた？"></textarea>
+          <label class="lbl" for="swNext">次は</label>
+          <input type="text" id="swNext" autocomplete="off" placeholder="強みなら、もっと活かすには／弱みなら、どう補う？">
+          <div class="row"><span class="grow"></span><button type="button" id="swAdd" class="primary">追加</button></div>
+          <ul class="items" id="swList"></ul>
+          <details class="fold" id="swAll" style="margin-top:12px">
+            <summary><span><span class="st" style="font-size:15px">これまでに出た強み・弱み</span><span class="sm" id="swAllSum"></span></span></summary>
+            <div class="people" id="swTally"></div>
+            <ul class="items" id="swHist"></ul>
+          </details>
         </div>
       </div>
       <div class="col">
@@ -705,7 +732,10 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
    電波があるときに「受付係」（スプシの Apps Script）へまとめて送る */
 const T_REFL = "振り返り", T_HABIT = "習慣", T_SLEEP = "睡眠", T_ONE = "1on1", ONE_ID_COL = 17;
 const LS_DAYS = "furikaeri.days.v1", LS_SET = "furikaeri.settings.v1", LS_CONF = "furikaeri.conf.v1", LS_DIRTY = "furikaeri.dirty.v1", LS_ONES = "furikaeri.ones.v1";
-const KINDS = [{k:"did",l:"やったこと"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
+const KINDS = [{k:"did",l:"やったこと"},{k:"joy",l:"うれしかった"},{k:"sad",l:"かなしかった"},{k:"felt",l:"感じたこと"},{k:"hard",l:"困難だったこと"},{k:"note",l:"気づき"}];
+/* どこでのことか。前からのメモ（area なし）は業務 */
+const AREAS = [["work","業務"],["tabippo","TABIPPO"],["life","プライベート"]];
+const SWTYPES = [["s","強みが出た"],["w","弱みが出た"]];
 /* 業務の PDCA。この日から「今日やること」に入る（前の日は「できていない」に数えない） */
 const PLAN_FROM = "2026-12-06";
 const TST = [["half","途中"],["no","できなかった"],["skip","やめた"]];
@@ -775,7 +805,7 @@ const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
 
 let days = {}, settings = {rewards:{}, got:{}}, ones = {};
-let loaded = false, kind = "did", tab = "home";
+let loaded = false, kind = "did", area = "work", tab = "home";
 let cur = dayKey(new Date());
 let conf = {url: "", key: "", sheetUrl: ""}, dirty = {};
 let flushing = false, flushTimer = null, syncErr = null, lastSync = 0;
@@ -832,7 +862,7 @@ function lsSet(k, v) {
 }
 function persist() { lsSet(LS_DAYS, days); lsSet(LS_ONES, ones); lsSet(LS_DIRTY, dirty); }
 function norm(d) {
-  d.memos = d.memos || []; d.results = d.results || []; d.tasks = d.tasks || [];
+  d.memos = d.memos || []; d.results = d.results || []; d.tasks = d.tasks || []; d.sw = d.sw || [];
   d.words = d.words || {}; d.read = d.read || {};
   /* claude.ai 版で送ってあった日は「送った」扱いにする */
   if (d.sentAt && d.sheetDone == null) { d.sheetDone = d.sentAt; d.sheetWant = d.sheetWant || d.sentAt; }
@@ -932,7 +962,7 @@ function needWhy(t) { return (t.st === "half" || t.st === "no") && !(t.note || "
 /* 計画があって、全部に結果がつき、途中・できなかったものに「なぜ」がある */
 function planDone(d) { const ts = tasksOf(d); return ts.length > 0 && ts.every((t) => !isOpen(t) && !needWhy(t)); }
 function hasRefl(d) {
-  return (d.memos || []).length || (d.results || []).length || tasksOf(d).length || (d.kaizen || "").trim() || (d.next || "").trim();
+  return (d.memos || []).length || (d.results || []).length || tasksOf(d).length || (d.sw || []).length || (d.kaizen || "").trim() || (d.next || "").trim();
 }
 function doneOn(id, k) {
   const d = getDay(k);
@@ -1030,6 +1060,7 @@ function render() {
   renderHome();
   renderSleep(d);
   renderLines(d);
+  renderSw(d);
   renderWork(d);
   renderNight(d);
   renderOnes();
@@ -1476,23 +1507,36 @@ $("#sleepSend").addEventListener("click", () => sendSleep(cur));
 
 /* ---------- メモ ---------- */
 function renderChips() {
+  seg($("#areaSeg"), AREAS, area, (v) => { area = v; renderChips(); });
   seg($("#chips"), KINDS.map((x) => [x.k, x.l]), kind, (v) => { kind = v; renderChips(); $("#memo").focus(); });
 }
+/* 業務は前からの書き方なので札をつけない。TABIPPO・プライベートだけ札をつける */
+function areaTag(a) { return a && a !== "work" ? el("span", "atag " + a, optLabel(AREAS, a)) : null; }
+function areaPrefix(a) { return a && a !== "work" ? "［" + optLabel(AREAS, a) + "］" : ""; }
 function renderLines(d) {
   const box = $("#lines");
   box.textContent = "";
   if (!loaded) { box.append(el("p", "empty", "読み込み中…")); return; }
+  const all = d.memos || [];
+  const hd = el("div", "cardhd");
+  hd.append(el("h3", "", "今日のことの一覧"), el("span", "", all.length ? all.length + "件" : ""));
+  box.append(hd);
+  if (!all.length) { box.append(el("p", "empty", "まだ何もない。")); return; }
   KINDS.forEach((x) => {
-    const list = (d.memos || []).filter((m) => m.kind === x.k).sort((a, b) => a.at - b.at);
+    const list = all.filter((m) => m.kind === x.k).sort((a, b) => a.at - b.at);
+    if (!list.length) return;
     const sec = el("div", "sec");
     const h = el("h3", "", x.l);
-    h.append(el("span", "", list.length ? list.length + "件" : ""));
+    h.append(el("span", "", list.length + "件"));
     sec.append(h);
-    if (!list.length) { sec.append(el("p", "empty", "まだ何もない。")); box.append(sec); return; }
     const ul = el("ul");
     list.forEach((m) => {
       const li = el("li");
-      li.append(el("time", "", hhmm(m.at)), el("div", "tx", m.text),
+      const tx = el("div", "tx");
+      const tg = areaTag(m.area);
+      if (tg) tx.append(tg);
+      tx.append(document.createTextNode(m.text));
+      li.append(el("time", "", hhmm(m.at)), tx,
         delBtn("このメモを消す", () => edit(cur, (dd) => { dd.memos = dd.memos.filter((z) => z.id !== m.id); })));
       ul.append(li);
     });
@@ -1504,11 +1548,84 @@ function addMemo() {
   const t = $("#memo");
   const text = t.value.trim();
   if (!text) { t.focus(); return; }
-  const id = uid36(), k = kind;
-  edit(cur, (d) => { d.memos.push({id, kind: k, text, at: Date.now()}); });
+  const id = uid36(), k = kind, a = area;
+  edit(cur, (d) => { d.memos.push({id, kind: k, area: a, text, at: Date.now()}); });
   t.value = "";
   t.focus();
 }
+
+/* ---------- 強み・弱みが出た場面 ---------- */
+let swType = "s", swArea = "work", swPick = null;
+function renderSwForm() {
+  seg($("#swType"), SWTYPES, swType, (v) => { swType = v; renderSwForm(); });
+  seg($("#swArea"), AREAS, swArea, (v) => { swArea = v; renderSwForm(); });
+}
+function swAll() {
+  const out = [];
+  Object.keys(days).sort().forEach((k) => (days[k].sw || []).forEach((x) => out.push(Object.assign({date: k}, x))));
+  return out;
+}
+function swItem(x, withDate, onDel) {
+  const li = el("li");
+  const body = el("div");
+  const top = el("div", "tx");
+  top.append(el("span", "kind " + (x.type === "w" ? "bad" : "good"), x.type === "w" ? "弱み" : "強み"));
+  const tg = areaTag(x.area);
+  if (tg) top.append(tg);
+  top.append(document.createTextNode((withDate ? shortDate(x.date) + "　" : "") + x.name));
+  body.append(top);
+  if ((x.scene || "").trim()) body.append(el("div", "why", x.scene));
+  if ((x.next || "").trim()) body.append(el("div", "why", "次は：" + x.next));
+  li.append(body);
+  if (onDel) li.append(delBtn("この記録を消す", onDel));
+  else {
+    const b = el("button", "textbtn", "開く");
+    b.type = "button";
+    b.addEventListener("click", () => { cur = x.date; render(); setTab("rec", "swCard"); });
+    li.append(b);
+  }
+  return li;
+}
+function renderSw(d) {
+  const ul = $("#swList");
+  ul.textContent = "";
+  (d.sw || []).slice().sort((a, b) => a.at - b.at).forEach((x) => ul.append(swItem(x, false,
+    () => edit(cur, (dd) => { dd.sw = dd.sw.filter((z) => z.id !== x.id); }))));
+  /* これまで：力ごとの回数と、その場面 */
+  const all = swAll(), tally = {};
+  all.forEach((x) => { const t = tally[x.name] || (tally[x.name] = {name: x.name, s: 0, w: 0, last: ""}); t[x.type === "w" ? "w" : "s"]++; if (x.date > t.last) t.last = x.date; });
+  const names = Object.keys(tally).map((k) => tally[k]).sort((a, b) => (b.s + b.w) - (a.s + a.w) || b.last.localeCompare(a.last));
+  const dl = $("#swNames");
+  dl.textContent = "";
+  names.forEach((t) => { const o = el("option"); o.value = t.name; dl.append(o); });
+  $("#swAllSum").textContent = all.length ? "強み " + all.filter((x) => x.type !== "w").length + "・弱み " + all.filter((x) => x.type === "w").length + "（" + names.length + "種類）" : "まだなし";
+  if (swPick && !tally[swPick]) swPick = null;
+  const tb = $("#swTally");
+  tb.textContent = "";
+  names.forEach((t) => {
+    const b = el("button", "", t.name);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(swPick === t.name));
+    b.append(el("small", "", (t.s ? "強" + t.s : "") + (t.s && t.w ? "・" : "") + (t.w ? "弱" + t.w : "")));
+    b.addEventListener("click", () => { swPick = swPick === t.name ? null : t.name; render(); });
+    tb.append(b);
+  });
+  const hist = $("#swHist");
+  hist.textContent = "";
+  const shown = (swPick ? all.filter((x) => x.name === swPick) : all).slice().reverse().slice(0, swPick ? 100 : 15);
+  if (!shown.length) hist.append(el("li", "empty", "強み・弱みを残すと、ここに並ぶ。"));
+  else hist.append(el("li", "empty", swPick ? swPick + " が出た場面（新しい順）" : "最近の場面（名前を押すと、その力だけ）"));
+  shown.forEach((x) => hist.append(swItem(x, true)));
+}
+$("#swAdd").addEventListener("click", () => {
+  const name = $("#swName").value.trim();
+  if (!name) { $("#swName").focus(); return; }
+  const x = {id: uid36(), type: swType, area: swArea, name, scene: $("#swScene").value.trim(), next: $("#swNext").value.trim(), at: Date.now()};
+  edit(cur, (d) => { d.sw.push(x); });
+  $("#swName").value = ""; $("#swScene").value = ""; $("#swNext").value = "";
+  const n = swAll().filter((z) => z.name === name).length;
+  toast(x.type === "w" ? "弱みを残した" : "強みを残した", name + "：これで " + n + "回目。");
+});
 $("#add").addEventListener("click", addMemo);
 $("#memo").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addMemo(); } });
 
@@ -1664,8 +1781,17 @@ function renderNight(d) {
 }
 bindText("kaizen", (d, v) => { d.kaizen = v; });
 bindText("nextAct", (d, v) => { d.next = v; });
-function joinKind(d, k) {
-  return (d.memos || []).filter((m) => m.kind === k).sort((a, b) => a.at - b.at).map((m) => hhmm(m.at) + " " + m.text).join("\n");
+/* メモを列ごとに。C 列（感じたこと）には、うれしかった・かなしかったも入れる */
+const KLABEL = {joy: "うれしかった：", sad: "かなしかった："};
+function joinKind(d, ks) {
+  ks = [].concat(ks);
+  return (d.memos || []).filter((m) => ks.includes(m.kind)).sort((a, b) => a.at - b.at)
+    .map((m) => hhmm(m.at) + " " + areaPrefix(m.area) + (ks.length > 1 ? KLABEL[m.kind] || "" : "") + m.text).join("\n");
+}
+/* J 列：強み・弱みが出た場面 */
+function joinSw(d) {
+  return (d.sw || []).slice().sort((a, b) => a.at - b.at).map((x) => (x.type === "w" ? "弱み" : "強み") + "［" + x.name + "］" + areaPrefix(x.area)
+    + (x.scene || "") + (x.next ? " → 次は：" + x.next : "")).join("\n");
 }
 /* 振り返りタブの F 列は業務の計画と結果、G 列はなぜ・気づき */
 function joinTasks(d) {
@@ -1675,8 +1801,8 @@ function joinWhy(d) {
   return tasksOf(d).filter((t) => (t.note || "").trim()).map((t) => (TMARK[t.st] || "・") + " " + t.t + " → " + t.note.trim()).join("\n");
 }
 function reflRow(key, d) {
-  return ["'" + key, cell(joinKind(d, "did")), cell(joinKind(d, "felt")), cell(joinKind(d, "hard")), cell(joinKind(d, "note")),
-    cell(joinTasks(d)), cell(joinWhy(d)), cell(d.kaizen || ""), cell(d.next || ""), ""];
+  return ["'" + key, cell(joinKind(d, "did")), cell(joinKind(d, ["joy", "sad", "felt"])), cell(joinKind(d, "hard")), cell(joinKind(d, "note")),
+    cell(joinTasks(d)), cell(joinWhy(d)), cell(d.kaizen || ""), cell(d.next || ""), cell(joinSw(d))];
 }
 /* 習慣タブの H〜J 列は、その日の 1on1（相手・質問・振り返り） */
 function habitRow(key, d) {
@@ -2343,6 +2469,7 @@ $("#rDone").addEventListener("change", (e) => {
 /* ---------- 起動 ---------- */
 async function boot() {
   renderChips();
+  renderSwForm();
   conf = Object.assign({url: "", key: "", sheetUrl: ""}, lsGet(LS_CONF, {}));
   dirty = lsGet(LS_DIRTY, {}) || {};
   const saved = lsGet(LS_DAYS, {}) || {};
