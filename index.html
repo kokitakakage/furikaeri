@@ -149,6 +149,7 @@ details.fold[open]>summary{margin-bottom:10px}
 .grass .c.s3{background:var(--gold);color:#2a1d00;font-weight:700}
 .grass .c.today{outline:2px solid var(--ink);outline-offset:1px}
 .grass .c.fut{background:transparent;border:1px dashed var(--line)}
+.grass .c.off{background:transparent;border:1px solid var(--line)}
 .legend{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .plain{list-style:none;margin:0;padding:0}
@@ -340,7 +341,7 @@ textarea.locked{background:var(--line,#eee);color:var(--sub);cursor:not-allowed}
 
 <header class="band top">
   <div class="wrap hd">
-    <h1>毎日の振り返り<span class="hver">版 12/09 23:58</span></h1>
+    <h1>毎日の振り返り<span class="hver">版 12/12 16:56</span></h1>
     <div class="datenav">
       <button id="prev" type="button" aria-label="前の日">‹</button>
       <div id="dateLabel"></div>
@@ -972,10 +973,13 @@ function doneOn(id, k) {
   if (id === "words") return wordsTotal(d) >= WORD_MIN;
   return false;
 }
+/* 土日は業務が休み。振り返りと業務の PDCA は、しなくても「できていない」にしない（書いて送るのは自由） */
+const OFF_IDS = ["refl", "plan"];
+function isOff(k) { const [y, m, d] = k.split("-").map(Number); const w = new Date(y, m - 1, d).getDay(); return w === 0 || w === 6; }
 function misses(id, k) {
   const start = id === "plan" && PLAN_FROM > firstDay() ? PLAN_FROM : firstDay();
   let n = 0, x = shift(k, -1);
-  while (x >= start && n < 60 && !doneOn(id, x)) { n++; x = shift(x, -1); }
+  while (x >= start && n < 60 && !doneOn(id, x)) { if (!(OFF_IDS.includes(id) && isOff(x))) n++; x = shift(x, -1); }
   return n;
 }
 function lastRead(k) {
@@ -984,7 +988,7 @@ function lastRead(k) {
 }
 function allDone(k) {
   const d = getDay(k);
-  if (!(d.sentAt && (k < PLAN_FROM ? hasWhy(d) : planDone(d)) && wordsTotal(d) >= WORD_MIN)) return false;
+  if (!((isOff(k) || (d.sentAt && (k < PLAN_FROM ? hasWhy(d) : planDone(d)))) && wordsTotal(d) >= WORD_MIN)) return false;
   const lr = lastRead(k);
   return lr !== null && diffDays(lr, k) < READ_EVERY;
 }
@@ -993,6 +997,10 @@ function habits(k) {
   const list = [];
   const daily = (id, lab, sub, go) => {
     const done = doneOn(id, k);
+    if (!done && OFF_IDS.includes(id) && isOff(k)) {
+      list.push({id, lab, sub: "土日は業務が休み。書いたら送ってもいい", go, state: "soft", tag: "休み", tagCls: "fine"});
+      return;
+    }
     const m = done ? 0 : misses(id, k);
     list.push({id, lab, sub, go, state: done ? "done" : (m > 0 ? "warn" : "todo"),
       tag: done ? "できた" : (m > 0 ? m + "日できていない" : "まだ")});
@@ -1030,11 +1038,15 @@ function habits(k) {
 function streakInfo() {
   const today = dayKey(new Date());
   const sent = (k) => !!(days[k] && days[k].sentAt);
-  let n = 0, k = sent(today) ? today : shift(today, -1);
-  while (sent(k)) { n++; k = shift(k, -1); }
+  /* 送っていない土日は数えないが、連続も切らない */
+  const skip = (k) => isOff(k) && !sent(k);
+  let n = 0, k = sent(today) || skip(today) ? today : shift(today, -1);
+  while (sent(k) || skip(k)) { if (sent(k)) n++; k = shift(k, -1); }
   const keys = Object.keys(days).filter(sent).sort();
-  let best = 0, run = 0, prev = null;
-  keys.forEach((x) => { run = (prev && shift(prev, 1) === x) ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  let best = 0, run = 0;
+  if (keys.length) for (let x = keys[0]; x <= keys[keys.length - 1]; x = shift(x, 1)) {
+    if (sent(x)) { run++; best = Math.max(best, run); } else if (!isOff(x)) run = 0;
+  }
   return {n, doneToday: sent(today), best: Math.max(best, n), total: keys.length};
 }
 function renderStreak() {
@@ -1042,6 +1054,7 @@ function renderStreak() {
   $("#streakN").textContent = s.n;
   let msg;
   if (s.doneToday) msg = "今日も送った。この調子。";
+  else if (isOff(dayKey(new Date()))) msg = "今日は業務が休み。送らなくても連続は切れない。";
   else if (s.n > 0) msg = "今夜送ると " + (s.n + 1) + "日連続。";
   else msg = s.total ? "今夜からまた始めよう。" : "今夜、最初の1日を送ろう。";
   const nextM = MILESTONES.find((m) => m > s.n);
@@ -1205,6 +1218,7 @@ function renderHome() {
     else if (allDone(k)) cls += "s3";
     else if (d && d.sentAt) cls += "s2";
     else if (d && (hasRefl(d) || wordsTotal(d))) cls += "s1";
+    else if (isOff(k)) cls += "off";
     else cls += "s0";
     if (k === today) cls += " today";
     const c = el("div", cls, k > today ? "" : String(Number(k.slice(8))));
@@ -1252,7 +1266,7 @@ function renderHome() {
     const li = el("li");
     const b = el("button");
     b.type = "button";
-    b.append(el("span", "", label(k)), days[k].sentAt ? el("span", "ok", allDone(k) ? "全部できた" : "送信済み") : el("span", "no", "未送信"));
+    b.append(el("span", "", label(k)), days[k].sentAt ? el("span", "ok", allDone(k) ? "全部できた" : "送信済み") : isOff(k) ? el("span", "", "休み") : el("span", "no", "未送信"));
     b.addEventListener("click", () => { cur = k; render(); setTab("home"); });
     li.append(b);
     hist.append(li);
